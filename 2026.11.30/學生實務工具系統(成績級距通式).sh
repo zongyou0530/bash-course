@@ -1,64 +1,53 @@
+
 #!/bin/bash
-# 成績級距通式：將任意 x～y 的成績範圍換算成 0～100，再判斷 A、B、C、D、F
+# 學生實務工具系統
 
-main() {
-    local x y score new_score grade
+# ---------------- 功能 1：Check Department ----------------
+check_department() {
+    local id=""
+    local dept=""
 
-    echo "===== 成績級距換算系統 ====="
-    echo "本程式使用整數成績，將自訂範圍換算成 0～100 分。"
-    echo
+    until [[ -n "$dept" ]]; do
+        read -r -p "Enter student ID: " id || return
 
-    # 輸入最低分 x
-    while true; do
-        read -r -p "請輸入成績最低分 x： " x
-
-        if [[ "$x" =~ ^[0-9]+$ ]]; then
-            x=$((10#$x))
-            break
-        else
-            echo "輸入錯誤，請輸入非負整數。"
-        fi
+        case "${id:0:1}" in
+            E) dept="Electrical Engineering" ;;
+            C) dept="Computer Science" ;;
+            M) dept="Mechanical Engineering" ;;
+            *) echo "Illegal student ID. Please try again." ;;
+        esac
     done
 
-    # 輸入最高分 y，且必須大於最低分 x
-    while true; do
-        read -r -p "請輸入成績最高分 y： " y
+    echo "Student ID : $id"
+    echo "Department : $dept"
+}
 
-        if [[ "$y" =~ ^[0-9]+$ ]]; then
-            y=$((10#$y))
 
-            if [ "$y" -gt "$x" ]; then
-                break
-            else
-                echo "最高分必須大於最低分，請重新輸入。"
-            fi
-        else
-            echo "輸入錯誤，請輸入非負整數。"
-        fi
-    done
+# ---------------- 功能 2：Check Score ----------------
+check_score() {
+    local x=0
+    local y=100
+    local score=""
+    local new_score=""
+    local grade=""
 
-    # 輸入實際成績，必須介於 x～y
-    while true; do
-        read -r -p "請輸入學生實際成績： " score
+    # 輸入成績，檢查是否介於 x～y
+    until [[ "$score" =~ ^[0-9]+$ ]] && \
+          [ "$score" -ge "$x" ] && [ "$score" -le "$y" ]; do
 
-        if [[ "$score" =~ ^[0-9]+$ ]]; then
-            score=$((10#$score))
+        read -r -p "Enter score ($x-$y): " score || return
 
-            if [ "$score" -ge "$x" ] && [ "$score" -le "$y" ]; then
-                break
-            else
-                echo "成績必須介於 $x～$y，請重新輸入。"
-            fi
-        else
-            echo "輸入錯誤，請輸入非負整數。"
+        if [[ ! "$score" =~ ^[0-9]+$ ]]; then
+            echo "Please enter a non-negative integer."
+        elif [ "$score" -lt "$x" ] || [ "$score" -gt "$y" ]; then
+            echo "Score must be between $x and $y."
         fi
     done
 
     # 位移＋伸縮：將 x～y 換算成 0～100
-    # Bash 使用整數運算，小數部分會捨去
     new_score=$(( (score - x) * 100 / (y - x) ))
 
-    # 依照換算後的成績判斷等級
+    # 判斷成績等級
     if [ "$new_score" -ge 90 ]; then
         grade="A"
     elif [ "$new_score" -ge 80 ]; then
@@ -71,12 +60,97 @@ main() {
         grade="F"
     fi
 
-    echo
-    echo "===== 換算結果 ====="
-    echo "原始成績：$score"
-    echo "原始範圍：$x～$y"
-    echo "換算成績：$new_score / 100"
-    echo "成績等級：$grade"
+    echo "Original Score : $score"
+    echo "Converted Score : $new_score"
+    echo "Grade : $grade"
+}
+
+
+# ---------------- 功能 3：Check Program File ----------------
+check_program_file() {
+    local filename=""
+    local answer=""
+    local status="checking"
+
+    until [[ "$status" == "ok" || "$status" == "quit" ]]; do
+        read -r -p "Enter file name: " filename || return
+
+        if [[ -z "$filename" ]]; then
+            echo "File name cannot be empty."
+            status="failed"
+        elif [[ ! -e "$filename" ]]; then
+            echo "File does not exist."
+            status="failed"
+        elif [[ ! -f "$filename" ]]; then
+            echo "Not a regular file."
+            status="failed"
+        elif [[ ! -r "$filename" ]]; then
+            echo "File is not readable."
+            status="failed"
+        else
+            echo "FILE OK"
+            status="ok"
+        fi
+
+        if [[ "$status" == "failed" ]]; then
+            answer=""
+
+            until [[ "$answer" == "Y" || "$answer" == "N" ]]; do
+                read -r -p "Try another file? (Y/N) " answer || return
+
+                case "$answer" in
+                    Y|y) answer="Y"; status="checking" ;;
+                    N|n) answer="N"; status="quit" ;;
+                    *)   echo "Please enter Y or N."; answer="" ;;
+                esac
+            done
+        fi
+    done
+}
+
+
+# ---------------- 功能 4：Exit ----------------
+exit_program() {
+    local answer=""
+
+    until [[ "$answer" == "Y" || "$answer" == "N" ]]; do
+        read -r -p "Are you sure you want to exit? (Y/N) " answer || return
+
+        case "$answer" in
+            Y|y) answer="Y" ;;
+            N|n) answer="N" ;;
+            *)   echo "Please enter Y or N."; answer="" ;;
+        esac
+    done
+
+    if [[ "$answer" == "Y" ]]; then
+        echo "Bye!"
+        exit 0
+    else
+        echo "Back to main menu."
+    fi
+}
+
+
+# ---------------- 主選單 ----------------
+main() {
+    local PS3="Please select an option: "
+    local choice=""
+
+    while true; do
+        select choice in "Check Department" "Check Score" "Check Program File" "Exit"; do
+
+            case "$choice" in
+                "Check Department")   check_department ;;
+                "Check Score")        check_score ;;
+                "Check Program File") check_program_file ;;
+                "Exit")               exit_program ;;
+                *)                    echo "Invalid selection." ;;
+            esac
+
+            break
+        done
+    done
 }
 
 main
