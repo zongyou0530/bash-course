@@ -1037,7 +1037,7 @@ qty_coffee=$(( qty_coffee + quantity ))
 
 ~~~bash
 Checkout)
-    if [ "$total" -eq 0 ]; then
+    if [ "${total:-0}" -eq 0 ]; then
         echo "No items selected."
     else
         print_receipt
