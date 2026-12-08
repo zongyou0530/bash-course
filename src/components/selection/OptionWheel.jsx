@@ -311,7 +311,8 @@ const OptionWheel = ({
       onKeyDown={handleKeyDown}
     >
       {items.map((label, index) => (
-        <div
+        <button
+          type="button"
           key={`${label}-${index}`}
           ref={el => {
             itemRefs.current[index] = el;
@@ -322,7 +323,7 @@ const OptionWheel = ({
           onClick={() => handleItemClick(index)}
         >
           {label}
-        </div>
+        </button>
       ))}
     </div>
   );
