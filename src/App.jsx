@@ -152,7 +152,11 @@ export default function App() {
     }
 
     // A slow or unsupported GPU must not leave the opening screen covering the site forever.
-    introTimers.current.fallback = setTimeout(finishIntro, 6500);
+    introTimers.current.fallback = setTimeout(() => {
+      observer?.disconnect();
+      setIntroLeaving(true);
+      introTimers.current.remove = setTimeout(() => setIntroVisible(false), 750);
+    }, 6500);
     return () => {
       observer?.disconnect();
       clearTimeout(introTimers.current.fallback);
@@ -368,7 +372,7 @@ export default function App() {
 
   const heading = currentFile ? currentFile.name : (currentPath ? currentPath.split('/').pop() : '課程檔案');
   const subheading = currentFile ? currentFile.path : currentPath || '選擇日期或資料夾，瀏覽課程內容。';
-  const selectedDateParts = /^(\\d{4})[.-](\\d{2})[.-](\\d{2})/.exec(currentFolder);
+  const selectedDateParts = /^(\d{4})[.-](\d{2})[.-](\d{2})/.exec(currentFolder);
   const isMarkdown = currentFile && ['md','markdown'].includes(extension(currentFile.path));
 
   return (
