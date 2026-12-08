@@ -344,7 +344,7 @@ export default function App() {
           splashRadius={76} splashStrength={0.8} glow={0.3}
           intro introDuration={2.8} fallbackOnly
         />
-        {introStage === "playing" && <div className="intro-code-mark" aria-hidden="true">&lt;/&gt;</div>}
+        <div className="intro-code-mark" aria-hidden="true">&lt;/&gt;</div>
       </div>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className={`app-shell app-shell--${introStage}`}>
