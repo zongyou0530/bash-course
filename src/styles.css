@@ -849,3 +849,18 @@ body {
   .date-anchor-meta { font-size: 7.5px; }
   .date-anchor-node { right: -7px; width: 11px; height: 11px; }
 }
+
+
+/* Ensure date rows remain directly interactive above decorative list layers. */
+.date-list-wrap,
+.date-list-wrap .animated-list,
+.date-list-wrap .animated-list__viewport,
+.date-list-wrap .animated-list__item {
+  pointer-events: auto !important;
+}
+.date-list-wrap .animated-list__item {
+  cursor: pointer;
+}
+.intro-waves {
+  opacity: 1 !important;
+}
