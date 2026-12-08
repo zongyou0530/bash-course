@@ -864,3 +864,47 @@ body {
 .intro-waves {
   opacity: 1 !important;
 }
+
+
+/* Date items use a real button target for reliable mouse and touch selection. */
+.date-list-wrap .date-item-button {
+  display: block;
+  width: 100%;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+.date-list-wrap .animated-list__item:has(.date-item-button) {
+  pointer-events: auto !important;
+}
+.date-list-wrap .date-item-button:focus-visible {
+  outline: 1px solid rgba(255,255,255,.55);
+  outline-offset: 4px;
+  border-radius: 3px;
+}
+
+/* Keep the original GPU effect when available; animate a 2D fallback otherwise. */
+.intro-waves .shape-waves__fallback {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  pointer-events: none;
+}
+.intro-waves .shape-waves[data-fallback="true"] .shape-waves__fallback {
+  opacity: 1;
+}
+.intro-waves .shape-waves[data-fallback="true"] .shape-waves__canvas {
+  opacity: 0;
+}
