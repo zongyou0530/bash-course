@@ -961,3 +961,64 @@ body {
   .hero-title--morph { padding: 28px 0 16px; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-title--morph { transition: none !important; } }
+
+
+/* Final entrance pass: keep the fullscreen scene outside the hero's clipping box. */
+.hero { overflow: visible !important; isolation: auto !important; }
+.hero:has(.hero-waves--full), .hero:has(.hero-waves--morph) { z-index: 1000; }
+.hero-waves--full, .hero-waves--morph {
+  position: fixed !important; inset: 0 auto auto 0 !important;
+  width: 100vw !important; height: 100dvh !important; z-index: 1001 !important; overflow: hidden;
+}
+.hero-waves--full .shape-waves, .hero-waves--morph .shape-waves {
+  position: absolute; inset: 0; width: 100% !important; height: 100% !important;
+}
+.hero-waves--settled {
+  position: absolute !important; inset: 0 !important; width: 100% !important;
+  height: 100% !important; z-index: 0 !important;
+}
+.hero-title-slot { position: relative; width: 100%; }
+.hero-title--full {
+  position: fixed !important; top: 50vh !important; left: 50vw !important;
+  width: min(92vw, 1100px) !important; transform: translate(-50%, -50%) !important;
+  text-align: center !important; z-index: 1002 !important; padding: 0 !important; margin: 0 !important;
+}
+.hero-title--full .hero-cn, .hero-title--full h1 { text-align: center !important; }
+.hero-title--morph {
+  position: fixed !important; z-index: 1002 !important; margin: 0 !important;
+  padding: 0 0 4px !important; transform: none !important; text-align: left !important;
+  transition: top 1.15s cubic-bezier(.2,.82,.2,1), left 1.15s cubic-bezier(.2,.82,.2,1), width 1.15s cubic-bezier(.2,.82,.2,1), height 1.15s cubic-bezier(.2,.82,.2,1), transform 1.15s cubic-bezier(.2,.82,.2,1) !important;
+}
+.hero-title--settled { position: relative !important; z-index: auto !important; }
+.hero-top, .search-row { transition: opacity .55s ease, filter .55s ease, transform .55s ease; }
+.hero-top.is-hidden, .search-row.is-hidden {
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+  filter: blur(10px); transform: translateY(12px);
+}
+.hero-top.is-visible, .search-row.is-visible {
+  opacity: 1; visibility: visible; pointer-events: auto; filter: blur(0); transform: translateY(0);
+}
+.search-row.is-hidden { transition-delay: 0s; }
+.date-picker-list {
+  height: 242px; max-height: min(68vh, 620px); overflow-y: auto; overflow-x: hidden;
+  overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.28) transparent;
+  padding: 3px 5px 3px 2px; touch-action: pan-y; pointer-events: auto;
+}
+.date-picker-item {
+  appearance: none; display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; width: 100%; min-height: 43px; padding: 9px 12px; margin: 0 0 3px;
+  border: 1px solid transparent; border-radius: 8px; background: transparent; color: #929292;
+  font: inherit; font-size: 12px; text-align: left; cursor: pointer; pointer-events: auto;
+  touch-action: manipulation; user-select: none;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
+}
+.date-picker-item:hover, .date-picker-item:focus-visible {
+  color: #f0f0f0; background: rgba(255,255,255,.055); border-color: rgba(255,255,255,.1); outline: none;
+}
+.date-picker-item:active { background: rgba(255,255,255,.1); }
+.date-picker-item svg { flex: none; opacity: .35; }
+.date-layout.is-wheel-open .date-list-wrap { pointer-events: none; }
+@media (max-width: 700px) { .date-picker-list { height: 242px; } }
+@media (prefers-reduced-motion: reduce) {
+  .hero-title--morph, .hero-top, .search-row { transition: none !important; }
+}
