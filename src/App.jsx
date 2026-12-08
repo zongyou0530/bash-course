@@ -335,7 +335,7 @@ export default function App() {
 
   return (
     <div className="site-shell">
-      <div className="global-wave-background" aria-hidden="true">
+      <div className={`global-wave-background global-wave-background--${introStage}`} aria-hidden="true">
         <ShapeWaves
           shapes="mixed" cellSize={9} dotSize={0.78}
           color="#a6a6a6" hoverColor="#ffffff" backgroundColor="#050505"
@@ -344,6 +344,7 @@ export default function App() {
           splashRadius={76} splashStrength={0.8} glow={0.3}
           intro introDuration={2.8} fallbackOnly
         />
+        {introStage === "playing" && <div className="intro-code-mark" aria-hidden="true">&lt;/&gt;</div>}
       </div>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className={`app-shell app-shell--${introStage}`}>
