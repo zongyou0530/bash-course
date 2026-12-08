@@ -442,7 +442,7 @@ export default function App() {
                           fade={0.22}
                           minOpacity={0.1}
                           smoothing={85}
-                          inset={32}
+                          inset={54}
                           draggable
                           loop={false}
                         />
