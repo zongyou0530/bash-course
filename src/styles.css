@@ -1135,3 +1135,9 @@ body { background: #050505 !important; color: #ededed; }
 .app-shell--entering .entrance-workspace, .app-shell--settled .entrance-workspace { transition-delay: .72s,.72s,.72s,0s !important; }
 @media (max-width: 700px) { .app-shell { padding: 20px 16px 28px !important; } .hero { padding: 12px 0 18px !important; margin-bottom: 24px !important; } .hero-title { padding: 28px 0 16px !important; } }
 @media (prefers-reduced-motion: reduce) { .entrance-item { transition: none !important; } }
+
+
+/* Reliable 2D background renderer: keep the WebGPU canvas out of the fallback layer. */
+.global-wave-background .shape-waves { background: #050505 !important; }
+.global-wave-background .shape-waves__fallback { z-index: 1 !important; opacity: 1 !important; background: transparent !important; }
+.global-wave-background .shape-waves__canvas { display: none !important; }
