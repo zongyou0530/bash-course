@@ -1022,3 +1022,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .hero-title--morph, .hero-top, .search-row { transition: none !important; }
 }
+
+
+/* Let the morph target's inline geometry take over after the fullscreen phase. */
+.hero-waves--full {
+  position: fixed !important;
+  top: 0 !important; left: 0 !important; right: auto !important; bottom: auto !important;
+  width: 100vw !important; height: 100dvh !important;
+}
+.hero-waves--morph {
+  position: fixed !important;
+  right: auto !important; bottom: auto !important;
+  z-index: 1001 !important;
+  transition: top 1.15s cubic-bezier(.2,.82,.2,1), left 1.15s cubic-bezier(.2,.82,.2,1), width 1.15s cubic-bezier(.2,.82,.2,1), height 1.15s cubic-bezier(.2,.82,.2,1);
+}
