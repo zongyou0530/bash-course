@@ -241,7 +241,7 @@ export default function App() {
   useEffect(() => {
     const timer = setTimeout(() => {
       if (query.trim()) searchAll(query);
-      else setResults(null);
+      else { requestId.current++; setResults(null); }
     }, 300);
     return () => clearTimeout(timer);
   }, [query, searchAll]);
@@ -317,7 +317,7 @@ export default function App() {
           </div>
           <div className="hero-title">
             <div className="hero-cn">計算機實務應用</div>
-            <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.1rem, 8vw, 6.2rem)" fontWeight={800} color="url(#fold-gradient)" /></h1>
+            <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.1rem, 8vw, 6.2rem)" fontWeight={800} color="#dcecff" /></h1>
             <svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fold-gradient"><stop offset="0%" stopColor="#e5f1ff"/><stop offset="55%" stopColor="#8fc5ff"/><stop offset="100%" stopColor="#b6e8ff"/></linearGradient></defs></svg>
             <p className="hero-desc">Bash scripts · Course notes · Practice</p>
           </div>
