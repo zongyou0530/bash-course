@@ -908,3 +908,35 @@ body {
 .intro-waves .shape-waves[data-fallback="true"] .shape-waves__canvas {
   opacity: 0;
 }
+
+
+/* One continuous ShapeWaves entrance that settles into the hero background. */
+.hero { overflow: visible; isolation: auto; }
+.hero > :not(.hero-waves) { position: relative; z-index: 101; }
+.hero-waves {
+  position: absolute; z-index: 0; inset: 0; width: auto; height: auto;
+  opacity: .72; pointer-events: none;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  transition: top 1.12s cubic-bezier(.2,.82,.2,1), left 1.12s cubic-bezier(.2,.82,.2,1), width 1.12s cubic-bezier(.2,.82,.2,1), height 1.12s cubic-bezier(.2,.82,.2,1), opacity .5s ease;
+}
+.hero-waves .shape-waves { width: 100%; height: 100%; }
+.hero-waves--full, .hero-waves--morph {
+  position: fixed; z-index: 100; top: 0; left: 0; width: 100vw; height: 100vh;
+  opacity: 1; mask-image: none; -webkit-mask-image: none;
+}
+.hero-waves--settled {
+  position: absolute; z-index: 0; inset: 0; width: auto; height: auto; opacity: .72;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 18%, #000 82%, transparent 100%);
+}
+.hero-waves--full .shape-waves, .hero-waves--morph .shape-waves { background: #050505; }
+.hero-waves--settled .shape-waves { background: transparent !important; }
+.date-list-wrap .animated-list__item {
+  appearance: none; width: 100%; min-height: 44px; border: 1px solid transparent !important;
+  font: inherit; text-align: left; cursor: pointer;
+}
+.date-list-wrap .date-item-label { pointer-events: none; }
+.date-list-wrap .animated-list__item:focus-visible,
+.wheel-inline .option-wheel__item:focus-visible { outline: 1px solid rgba(255,255,255,.65); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .hero-waves { transition: none !important; } }
