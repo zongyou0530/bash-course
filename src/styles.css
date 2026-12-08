@@ -1107,3 +1107,31 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .entrance-item, .hero-waves { transition: none !important; }
 }
+
+
+/* FINAL: fullscreen ShapeWaves background with content layered above it. */
+html, body, #root { min-height: 100%; background: #050505 !important; }
+body { background: #050505 !important; color: #ededed; }
+.site-shell { position: relative !important; min-height: 100vh; isolation: isolate !important; overflow: clip; background: #050505 !important; }
+.global-wave-background { position: fixed !important; inset: 0 !important; z-index: 0 !important; width: 100vw !important; height: 100vh !important; height: 100dvh !important; overflow: hidden !important; pointer-events: none !important; background: #050505; opacity: .9; }
+.global-wave-background .shape-waves { position: absolute !important; inset: 0 !important; display: block !important; width: 100% !important; height: 100% !important; background: #050505 !important; }
+.global-wave-background .shape-waves__canvas, .global-wave-background .shape-waves__fallback { position: absolute !important; inset: 0 !important; display: block !important; width: 100% !important; height: 100% !important; }
+.app-shell { position: relative !important; z-index: 2 !important; background: transparent !important; }
+.hero { position: relative !important; z-index: 2 !important; overflow: visible !important; isolation: auto !important; min-height: 0 !important; padding-top: 17px !important; background: transparent !important; }
+.hero-waves { display: none !important; }
+.hero > :not(.hero-waves) { position: relative; z-index: 2; }
+.hero-title-slot { min-height: 0 !important; }
+.hero-title { position: relative !important; inset: auto !important; width: auto !important; height: auto !important; margin: 0 !important; padding: 34px 0 18px !important; transform: none !important; text-align: left !important; }
+.hero-cn { display: block; margin-bottom: 7px; color: #c8c8c8 !important; font-size: clamp(15px, 2vw, 20px); letter-spacing: .08em; }
+.hero h1 { margin: 0 !important; }
+.hero h1 .fold-text { font-size: clamp(3.4rem, 9vw, 7rem) !important; }
+.hero .fold-text-piece { color: #f0f0f0 !important; -webkit-text-fill-color: #f0f0f0 !important; background: none !important; }
+.hero-top, .hero-title-slot, .search-row, .workspace { opacity: 1; visibility: visible; transform: none; filter: none; }
+.app-shell--playing .entrance-item { opacity: 0 !important; visibility: hidden !important; transform: translateY(22px) !important; filter: blur(12px) !important; pointer-events: none !important; }
+.app-shell--entering .entrance-item, .app-shell--settled .entrance-item { opacity: 1 !important; visibility: visible !important; transform: translateY(0) !important; filter: blur(0) !important; pointer-events: auto !important; transition: opacity .85s ease, transform .95s cubic-bezier(.2,.8,.2,1), filter .95s ease, visibility 0s linear 0s !important; }
+.app-shell--entering .entrance-tools, .app-shell--settled .entrance-tools { transition-delay: 0s,0s,0s,0s !important; }
+.app-shell--entering .entrance-title, .app-shell--settled .entrance-title { transition-delay: .12s,.12s,.12s,0s !important; }
+.app-shell--entering .entrance-search, .app-shell--settled .entrance-search { transition-delay: .48s,.48s,.48s,0s !important; }
+.app-shell--entering .entrance-workspace, .app-shell--settled .entrance-workspace { transition-delay: .72s,.72s,.72s,0s !important; }
+@media (max-width: 700px) { .app-shell { padding: 20px 16px 28px !important; } .hero { padding: 12px 0 18px !important; margin-bottom: 24px !important; } .hero-title { padding: 28px 0 16px !important; } }
+@media (prefers-reduced-motion: reduce) { .entrance-item { transition: none !important; } }
