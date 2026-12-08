@@ -127,16 +127,37 @@ export default function App() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     setIntroLeaving(false);
     setIntroVisible(true);
-    introTimers.current.fallback = setTimeout(() => {
-      setIntroLeaving(true);
-      introTimers.current.remove = setTimeout(() => setIntroVisible(false), 750);
-    }, 6500);
     return () => {
       clearTimeout(introTimers.current.exit);
       clearTimeout(introTimers.current.remove);
       clearTimeout(introTimers.current.fallback);
     };
   }, []);
+
+  useEffect(() => {
+    if (!introVisible) return;
+    const root = document.querySelector('.intro-waves .shape-waves');
+    let observer;
+
+    const onReady = () => {
+      if (root?.dataset.ready !== 'true') return;
+      observer?.disconnect();
+      finishIntro();
+    };
+
+    onReady();
+    if (root?.dataset.ready !== 'true' && root) {
+      observer = new MutationObserver(onReady);
+      observer.observe(root, { attributes: true, attributeFilter: ['data-ready'] });
+    }
+
+    // A slow or unsupported GPU must not leave the opening screen covering the site forever.
+    introTimers.current.fallback = setTimeout(finishIntro, 6500);
+    return () => {
+      observer?.disconnect();
+      clearTimeout(introTimers.current.fallback);
+    };
+  }, [introVisible, finishIntro]);
 
   const getFolderItems = useCallback(path => {
     const prefix = path ? `${path}/` : '';
@@ -347,6 +368,7 @@ export default function App() {
 
   const heading = currentFile ? currentFile.name : (currentPath ? currentPath.split('/').pop() : '課程檔案');
   const subheading = currentFile ? currentFile.path : currentPath || '選擇日期或資料夾，瀏覽課程內容。';
+  const selectedDateParts = /^(\\d{4})[.-](\\d{2})[.-](\\d{2})/.exec(currentFolder);
   const isMarkdown = currentFile && ['md','markdown'].includes(extension(currentFile.path));
 
   return (
@@ -420,7 +442,14 @@ export default function App() {
                     aria-hidden={!wheelOpen}
                     style={{ '--anchor-start-y': `${wheelAnchorStartY}px` }}
                   >
-                    <div className="date-wheel-anchor">{wheelOpen ? currentFolder : ''}</div>
+                    <div className="date-wheel-anchor">
+                      <span className="date-anchor-label">課程日期</span>
+                      <strong className="date-anchor-day">{selectedDateParts?.[3] || '—'}</strong>
+                      <span className="date-anchor-meta">
+                        {selectedDateParts ? `${selectedDateParts[1]}.${selectedDateParts[2]}` : currentFolder}
+                      </span>
+                      <i className="date-anchor-node" aria-hidden="true" />
+                    </div>
                     <div className="wheel-inline" aria-label="選擇課程檔案">
                       {wheelOpen && lessonFiles.length ? (
                         <OptionWheel
@@ -530,7 +559,6 @@ export default function App() {
               glow={0.24}
               intro
               introDuration={2.2}
-              onReady={finishIntro}
               onError={finishIntro}
             />
           </div>
