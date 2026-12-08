@@ -1181,3 +1181,133 @@ body { background: #050505 !important; color: #ededed; }
 @media (prefers-reduced-motion: reduce) {
   .global-wave-background, .intro-code-mark { transition: none !important; }
 }
+
+
+/* ShapeWaves: use the upstream WebGPU canvas instead of the retired local fallback. */
+.global-wave-background .shape-waves__canvas {
+  display: block !important;
+  opacity: 0 !important;
+}
+.global-wave-background .shape-waves[data-ready="true"] .shape-waves__canvas {
+  opacity: 1 !important;
+}
+.global-wave-background .shape-waves {
+  background: transparent !important;
+}
+
+/* The date browser returns to a single-column list; no wheel expansion geometry. */
+.date-layout,
+.date-layout.has-wheel,
+.date-layout.is-wheel-open {
+  display: block !important;
+  width: 100%;
+  height: auto !important;
+  min-height: 0 !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+.date-list-wrap {
+  position: static !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 0 !important;
+  transform: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  transition: none !important;
+  pointer-events: auto !important;
+}
+.date-list-wrap .animated-list {
+  width: 100% !important;
+  height: auto !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+.date-list-wrap .animated-list__viewport {
+  height: 320px !important;
+  max-height: min(68vh, 620px) !important;
+  padding: 0 !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+}
+.date-list-wrap .animated-list__track { gap: 4px !important; }
+.date-list-wrap .animated-list__item {
+  min-height: 42px !important;
+  padding: 10px 12px !important;
+  gap: 10px !important;
+  border: 1px solid transparent !important;
+  border-radius: 8px !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: #929292 !important;
+  font-size: 12px !important;
+}
+.date-list-wrap .animated-list__item:hover,
+.date-list-wrap .animated-list__item[aria-selected="true"] {
+  border-color: rgba(255,255,255,.12) !important;
+  background: rgba(255,255,255,.055) !important;
+  color: #f0f0f0 !important;
+  filter: none !important;
+}
+.date-list-wrap .animated-list__indicator { display: block !important; }
+.date-list-wrap .animated-list__ring {
+  border-radius: 8px !important;
+  background: rgba(255,255,255,.025) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.2) !important;
+}
+.date-option-title { flex: 1; min-width: 0; }
+
+/* Course files and search matches share the same accessible Animated List pattern. */
+.file-animated-list,
+.result-animated-list {
+  width: 100% !important;
+  max-width: 100% !important;
+  margin: 0 !important;
+}
+.file-animated-list .animated-list__viewport,
+.result-animated-list .animated-list__viewport {
+  max-height: min(62vh, 520px) !important;
+  padding: 0 !important;
+}
+.file-animated-list .animated-list__track,
+.result-animated-list .animated-list__track { gap: 5px !important; }
+.file-animated-list .animated-list__item,
+.result-animated-list .animated-list__item {
+  min-height: 54px !important;
+  padding: 11px 12px !important;
+  border: 1px solid rgba(255,255,255,.055) !important;
+  border-radius: 10px !important;
+  background: rgba(255,255,255,.018) !important;
+  box-shadow: none !important;
+  color: #ddd !important;
+}
+.file-animated-list .animated-list__item:hover,
+.result-animated-list .animated-list__item:hover,
+.file-animated-list .animated-list__item[aria-selected="true"],
+.result-animated-list .animated-list__item[aria-selected="true"] {
+  border-color: rgba(255,255,255,.15) !important;
+  background: rgba(255,255,255,.055) !important;
+  filter: none !important;
+}
+.file-animated-list .file-glyph,
+.result-animated-list .file-glyph { flex: none; }
+.file-animated-list .file-info,
+.result-animated-list .result-main { flex: 1; min-width: 0; }
+.file-animated-list .file-name,
+.result-animated-list .result-main strong { display: block; color: #e8e8e8; font-size: 13px; font-weight: 600; }
+.file-animated-list .file-meta,
+.result-animated-list .result-main small { display: block; margin-top: 3px; color: #777; font-size: 10px; }
+.result-animated-list .result-main em {
+  display: block;
+  margin-top: 5px;
+  color: #929292;
+  font-size: 10px;
+  font-style: normal;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 700px) {
+  .date-list-wrap .animated-list__viewport { height: 242px !important; max-height: 242px !important; }
+  .file-animated-list .animated-list__viewport,
+  .result-animated-list .animated-list__viewport { max-height: 420px !important; }
+}
