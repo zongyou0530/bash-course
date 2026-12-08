@@ -5,7 +5,6 @@ import hljs from 'highlight.js';
 import { Search, RefreshCw, House, Folder, FileCode2, FileText, ChevronRight, ArrowLeft, Copy, CalendarDays, X, AlertTriangle, LoaderCircle } from 'lucide-react';
 import FoldText from './components/text/FoldText.jsx';
 import ShapeWaves from './components/backgrounds/ShapeWaves.jsx';
-import AnimatedList from './components/lists/AnimatedList.jsx';
 import OptionWheel from './components/selection/OptionWheel.jsx';
 
 const OWNER = 'zongyou0530';
@@ -221,7 +220,7 @@ export default function App() {
 
   const handleDateSelect = (item, index) => {
     const layout = dateLayoutRef.current;
-    const selectedRow = layout?.querySelector(`.animated-list__item[data-index="${index}"]`);
+    const selectedRow = layout?.querySelector(`.date-picker-item[data-index="${index}"]`);
     const layoutRect = layout?.getBoundingClientRect();
     const rowRect = selectedRow?.getBoundingClientRect();
     const startY = rowRect && layoutRect
@@ -374,8 +373,7 @@ export default function App() {
               intro introDuration={2}
             />
           </div>
-          <div className="hero-top">
-            <div className="hero-mark">BASH COURSE</div>
+          <div className={`hero-top ${introStage === 'settled' ? 'is-visible' : 'is-hidden'}`}>
             <div className="hero-tools">
               <div className={`connection ${statusState}`}><i />{status}</div>
               <button className="icon-button" onClick={loadRepository} title="重新載入" aria-label="重新載入"><RefreshCw size={16}/></button>
@@ -388,18 +386,23 @@ export default function App() {
             <div
               ref={heroTitleRef}
               className={`hero-title hero-title--${introStage}`}
-              style={introStage === 'morph' && introTarget ? {
+              style={introStage === 'full' ? {
+                position: 'fixed', top: '50vh', left: '50vw',
+                width: 'min(92vw, 1100px)', transform: 'translate(-50%, -50%)', zIndex: 1002
+              } : introStage === 'morph' && introTarget ? {
+                position: 'fixed',
                 top: `${introTarget.title.top}px`,
                 left: `${introTarget.title.left}px`,
                 width: `${introTarget.title.width}px`,
-                height: `${introTarget.title.height}px`
+                height: `${introTarget.title.height}px`,
+                transform: 'none', zIndex: 1002
               } : undefined}
             >
               <span className="hero-cn">計算機實務與應用</span>
               <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
             </div>
           </div>
-          <div className="search-row">
+          <div className={`search-row ${introStage === 'settled' ? 'is-visible' : 'is-hidden'}`}>
             <Search size={17} />
             <input id="course-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋檔案或程式碼" autoComplete="off" />
             {query ? <button className="clear-search" onClick={()=>setQuery('')} aria-label="清除搜尋"><X size={16}/></button> : <kbd>/</kbd>}
@@ -412,42 +415,22 @@ export default function App() {
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
                 <div ref={dateLayoutRef} className={`date-layout ${wheelOpen ? 'is-wheel-open' : ''}`}>
-                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`}>
-                    <AnimatedList
-                      items={dateListItems}
-                      onItemSelect={handleDateSelect}
-                      renderItem={item => <span className="date-item-label">{item.title}</span>}
-                      initialSelectedIndex={-1}
-                      selectOnHover={false}
-                      enableArrowNavigation
-                      animation="pop"
-                      animateOnce={false}
-                      stagger={0.075}
-                      showGradients
-                      fadeSize={42}
-                      displayScrollbar
-                      frame
-                      theme="dark"
-                      width="100%"
-                      maxHeight={244}
-                      gap={9}
-                      radius={12}
-                      style={{
-                        '--al-frame': 'rgba(255,255,255,.025)',
-                        '--al-frame-edge': 'rgba(255,255,255,.14)',
-                        '--al-frame-highlight': 'rgba(255,255,255,.065)',
-                        '--al-frame-shadow': '0 16px 36px -24px rgba(0,0,0,.8)',
-                        '--al-tile': 'rgba(255,255,255,.018)',
-                        '--al-tile-edge': 'rgba(255,255,255,.08)',
-                        '--al-tile-highlight': 'rgba(255,255,255,.055)',
-                        '--al-tile-shadow': '0 4px 12px -8px rgba(0,0,0,.65)',
-                        '--al-ink': '#e8e8e8',
-                        '--al-muted': '#858585',
-                        '--al-thumb': 'rgba(255,255,255,.28)',
-                        '--al-ring': 'rgba(255,255,255,.28)',
-                        '--al-ring-fill': 'rgba(255,255,255,.045)'
-                      }}
-                    />
+                  <div className="date-list-wrap">
+                    <div className="date-picker-list" aria-label="課程日期清單">
+                      {dateListItems.map((item, index) => (
+                        <button
+                          type="button"
+                          key={item.id}
+                          className="date-picker-item"
+                          data-index={index}
+                          aria-label={`開啟課程日期 ${item.title}`}
+                          onClick={() => handleDateSelect(item, index)}
+                        >
+                          <span>{item.title}</span>
+                          <ChevronRight size={14} aria-hidden="true" />
+                        </button>
+                      ))}
+                    </div>
                   </div>
 
                   <div
