@@ -257,19 +257,6 @@ export default function App() {
     setWheelOpen(true);
   };
 
-  const handleDateClickCapture = event => {
-    const row = event.target instanceof Element
-      ? event.target.closest('.animated-list__item[data-index]')
-      : null;
-    if (!row || !dateLayoutRef.current?.contains(row)) return;
-    const index = Number(row.dataset.index);
-    const item = dateListItems[index];
-    if (!item) return;
-    event.preventDefault();
-    event.stopPropagation();
-    handleDateSelect(item, index);
-  };
-
   const restoreDateList = () => {
     requestId.current++;
     setWheelOpen(false);
@@ -417,10 +404,24 @@ export default function App() {
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
                 <div ref={dateLayoutRef} className={`date-layout ${wheelOpen ? 'is-wheel-open' : ''}`}>
-                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`} onClickCapture={handleDateClickCapture}>
+                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`}>
                     <AnimatedList
                       items={dateListItems}
                       onItemSelect={handleDateSelect}
+                      renderItem={(item, index, isSelected) => (
+                        <button
+                          type="button"
+                          className="date-item-button"
+                          aria-label={`選擇課程日期 ${item.title}`}
+                          aria-pressed={isSelected}
+                          onClick={event => {
+                            event.stopPropagation();
+                            handleDateSelect(item, index);
+                          }}
+                        >
+                          {item.title}
+                        </button>
+                      )}
                       initialSelectedIndex={-1}
                       selectOnHover={false}
                       enableArrowNavigation
