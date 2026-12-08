@@ -940,3 +940,24 @@ body {
 .date-list-wrap .animated-list__item:focus-visible,
 .wheel-inline .option-wheel__item:focus-visible { outline: 1px solid rgba(255,255,255,.65); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .hero-waves { transition: none !important; } }
+
+/* The existing FoldText hero title is the entrance title, not a second intro copy. */
+.hero-title-slot { position: relative; width: 100%; }
+.hero-title--full {
+  position: fixed !important; top: 50%; left: 50%; width: min(92vw, 1100px);
+  height: auto; padding: 0; margin: 0; text-align: center;
+  transform: translate(-50%, -50%); z-index: 102;
+}
+.hero-title--morph {
+  position: fixed !important; z-index: 102; margin: 0; padding: 30px 0 18px;
+  transform: none; text-align: left;
+  transition: top 1.12s cubic-bezier(.2,.82,.2,1), left 1.12s cubic-bezier(.2,.82,.2,1), width 1.12s cubic-bezier(.2,.82,.2,1), height 1.12s cubic-bezier(.2,.82,.2,1);
+}
+.hero-title--settled { position: relative; transform: none; }
+.hero-title--full .hero-cn { text-align: center; }
+.hero-title--full h1 { text-align: center; }
+@media (max-width: 700px) {
+  .hero-title--full { width: 94vw; }
+  .hero-title--morph { padding: 28px 0 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .hero-title--morph { transition: none !important; } }
