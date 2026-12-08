@@ -1036,3 +1036,13 @@ body {
   z-index: 1001 !important;
   transition: top 1.15s cubic-bezier(.2,.82,.2,1), left 1.15s cubic-bezier(.2,.82,.2,1), width 1.15s cubic-bezier(.2,.82,.2,1), height 1.15s cubic-bezier(.2,.82,.2,1);
 }
+
+
+/* Use custom properties so morph geometry wins over fullscreen !important defaults. */
+.hero-waves--morph {
+  inset: auto !important;
+  top: var(--morph-top) !important;
+  left: var(--morph-left) !important;
+  width: var(--morph-width) !important;
+  height: var(--morph-height) !important;
+}
