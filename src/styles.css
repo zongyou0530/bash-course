@@ -161,7 +161,7 @@ body {
   background: transparent !important;
   box-shadow: none !important;
   color: #929292 !important;
-  transition: color .2s ease, background .2s ease, border-color .2s ease !important;
+  transition: color .2s ease, background .2s ease, border-color .2s ease;
 }
 .animated-list__item:hover {
   background: rgba(255,255,255,.045) !important;
@@ -176,7 +176,9 @@ body {
 }
 .animated-list__text { gap: 0 !important; }
 .animated-list__title { font-size: 12px !important; font-weight: 500 !important; letter-spacing: .015em; }
-.animated-list__description, .animated-list__meta, .animated-list__lead, .animated-list__rim, .animated-list__indicator { display: none !important; }
+.animated-list__description, .animated-list__meta { display: none !important; }
+.animated-list__rim { display: block !important; }
+.animated-list__indicator { display: block !important; }
 .wheel-inline {
   position: relative;
   min-width: 0;
@@ -353,14 +355,23 @@ body {
   place-items: center;
   overflow: hidden;
   background: #050505;
-  clip-path: circle(150% at 50% 50%);
-  transition: clip-path 1.05s cubic-bezier(.76,0,.24,1), opacity 1.05s ease;
+  clip-path: circle(0% at 50% 50%);
   opacity: 1;
   pointer-events: none;
 }
+.intro-overlay.is-entering {
+  animation: intro-open 1.05s cubic-bezier(.76,0,.24,1) both;
+}
 .intro-overlay.is-leaving {
-  clip-path: circle(0% at 50% 50%);
-  opacity: 0;
+  animation: intro-close .95s cubic-bezier(.76,0,.24,1) both;
+}
+@keyframes intro-open {
+  from { clip-path: circle(0% at 50% 50%); }
+  to { clip-path: circle(150% at 50% 50%); }
+}
+@keyframes intro-close {
+  from { clip-path: circle(150% at 50% 50%); }
+  to { clip-path: circle(0% at 50% 50%); opacity: 0; }
 }
 .intro-waves {
   position: absolute;
