@@ -148,6 +148,10 @@ export default function App() {
   const dateFolders = useMemo(() => rootFolders.filter(item => /^\d{4}[.-]\d{2}[.-]\d{2}/.test(item.name)), [rootFolders]);
   const wheelFolders = dateFolders.length ? dateFolders : rootFolders;
   const currentFolder = currentPath ? currentPath.split('/')[0] : '';
+  const lessonFiles = useMemo(
+    () => currentFolder ? getFolderItems(currentFolder).filter(item => item.type === 'blob') : [],
+    [currentFolder, getFolderItems]
+  );
 
   const fetchFile = useCallback(async file => {
     if (cache.current.has(file.path)) return cache.current.get(file.path);
@@ -340,24 +344,47 @@ export default function App() {
                       items={dateFolders.map(folder=>({id:folder.path,title:folder.name,path:folder.path}))}
                       onItemSelect={item=>{openFolder(item.path);setWheelOpen(true);}}
                       initialSelectedIndex={Math.max(0,dateFolders.findIndex(folder=>folder.path===currentFolder))}
-                      selectOnHover={false} enableArrowNavigation animation="pop" stagger={0.045}
-                      showGradients={false} displayScrollbar frame={false} theme="dark"
-                      width="100%" maxHeight={560} gap={5} radius={8}
-                      style={{'--al-ink':'#e8e8e8','--al-muted':'#858585','--al-tile':'transparent','--al-tile-edge':'transparent','--al-well':'transparent'}}
+                      selectOnHover={false}
+                      enableArrowNavigation
+                      animation="pop"
+                      stagger={0.065}
+                      showGradients={false}
+                      displayScrollbar={false}
+                      frame={false}
+                      theme="dark"
+                      width="100%"
+                      maxHeight={560}
+                      gap={7}
+                      radius={9}
+                      style={{'--al-ink':'#e8e8e8','--al-muted':'#858585','--al-tile':'transparent','--al-tile-edge':'rgba(255,255,255,.12)','--al-well':'transparent','--al-ring':'rgba(255,255,255,.32)','--al-ring-fill':'rgba(255,255,255,.055)'}}
                     />
                   </div>
-                  {wheelOpen && <div className="wheel-inline" aria-label="課程日期選擇器">
-                    <OptionWheel
-                      key={currentFolder || 'date-wheel'}
-                      items={wheelFolders.map(item=>item.name)}
-                      defaultSelected={Math.max(0,wheelFolders.findIndex(item=>item.path===currentFolder))}
-                      onChange={index=>{const selected=wheelFolders[index];if(selected)openFolder(selected.path);}}
-                      textColor="#777777" activeColor="#f2f2f2" side="right"
-                      fontSize={1.12} spacing={1.8} curve={0.7} tilt={4}
-                      blur={1.2} fade={0.22} smoothing={170} inset={4}
-                      draggable loop={false}
-                    />
-                  </div>}
+                  {wheelOpen && (
+                    <div className="wheel-inline" aria-label="選擇課程檔案">
+                      {lessonFiles.length ? (
+                        <OptionWheel
+                          key={currentFolder}
+                          items={lessonFiles.map(file=>file.name)}
+                          defaultSelected={0}
+                          onChange={index=>{const selected=lessonFiles[index];if(selected)openFile(selected);}}
+                          textColor="#777777"
+                          activeColor="#f4f4f4"
+                          side="right"
+                          fontSize={0.94}
+                          spacing={2.15}
+                          curve={0.55}
+                          tilt={5}
+                          blur={0.8}
+                          fade={0.24}
+                          minOpacity={0.12}
+                          smoothing={145}
+                          inset={8}
+                          draggable
+                          loop={false}
+                        />
+                      ) : <div className="wheel-empty">這堂課沒有可選檔案</div>}
+                    </div>
+                  )}
                 </div>
               ) : <div className="date-fallback">{rootFolders.length ? '沒有日期資料夾' : '尚無課程資料夾'}</div>}
           </aside>
@@ -407,6 +434,36 @@ export default function App() {
 
 
 
+      {introVisible && (
+        <div className={`intro-overlay ${introLeaving ? 'is-leaving' : ''}`} aria-hidden="true">
+          <div className="intro-waves">
+            <ShapeWaves
+              shapes="mixed"
+              cellSize={10}
+              dotSize={0.72}
+              color="#b8b8b8"
+              hoverColor="#ffffff"
+              backgroundColor="#050505"
+              speed={0.72}
+              scale={1.18}
+              contrast={1.22}
+              brightness={0.62}
+              flow={0.1}
+              fade={0.18}
+              interactive
+              splashRadius={76}
+              splashStrength={0.8}
+              glow={0.24}
+              intro
+              introDuration={2.4}
+            />
+          </div>
+          <div className="intro-copy">
+            <span>計算機實務與應用</span>
+            <strong>BASH COURSE</strong>
+          </div>
+        </div>
+      )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
