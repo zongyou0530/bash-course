@@ -357,10 +357,10 @@ export default function App() {
           <div
             className={`hero-waves hero-waves--${introStage}`}
             style={introStage === 'morph' && introTarget ? {
-              top: `${introTarget.hero.top}px`,
-              left: `${introTarget.hero.left}px`,
-              width: `${introTarget.hero.width}px`,
-              height: `${introTarget.hero.height}px`
+              '--morph-top': `${introTarget.hero.top}px`,
+              '--morph-left': `${introTarget.hero.left}px`,
+              '--morph-width': `${introTarget.hero.width}px`,
+              '--morph-height': `${introTarget.hero.height}px`
             } : undefined}
             aria-hidden="true"
           >
