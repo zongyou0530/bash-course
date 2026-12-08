@@ -412,3 +412,340 @@ body {
   }
   .hero-cn { font-size: 14px; }
 }
+
+
+/* ---- Date list / anchored Option Wheel interaction ---- */
+.date-layout {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 258px;
+  min-height: 258px;
+  overflow: visible;
+  transition: height .52s cubic-bezier(.22,.8,.2,1);
+}
+.date-layout.is-wheel-open {
+  height: 360px;
+  min-height: 360px;
+}
+.date-list-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  transform: translateX(0) scale(1);
+  transform-origin: left center;
+  opacity: 1;
+  filter: blur(0);
+  transition:
+    transform .62s cubic-bezier(.2,.82,.2,1),
+    opacity .34s ease,
+    filter .42s ease;
+  will-change: transform, opacity;
+}
+.date-layout.is-wheel-open .date-list-wrap {
+  transform: translateX(calc(-100% - 24px)) scale(.95);
+  opacity: 0;
+  filter: blur(7px);
+  pointer-events: none;
+}
+.date-list-wrap .animated-list {
+  width: 100%;
+  max-width: 100%;
+  height: 100%;
+}
+.date-list-wrap .animated-list--framed {
+  box-sizing: border-box;
+  height: 100%;
+  padding: 7px !important;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 22px !important;
+  background: rgba(255,255,255,.025) !important;
+  box-shadow: 0 18px 38px -28px rgba(0,0,0,.85) !important;
+  -webkit-backdrop-filter: blur(14px) saturate(1.15);
+  backdrop-filter: blur(14px) saturate(1.15);
+}
+.date-list-wrap .animated-list__frame-rim {
+  border-radius: inherit;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07);
+}
+.date-list-wrap .animated-list__viewport {
+  height: 242px;
+  max-height: 242px !important;
+  padding: 2px !important;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border-radius: 15px !important;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255,255,255,.28) transparent;
+}
+.date-list-wrap .animated-list__viewport::-webkit-scrollbar { width: 5px; }
+.date-list-wrap .animated-list__viewport::-webkit-scrollbar-thumb {
+  border-radius: 8px;
+  background: rgba(255,255,255,.24);
+}
+.date-list-wrap .animated-list__track { gap: 9px !important; }
+.date-list-wrap .animated-list__item {
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 10px 13px !important;
+  border: 1px solid transparent !important;
+  border-radius: 11px !important;
+  background: rgba(255,255,255,.018) !important;
+  box-shadow: none !important;
+  color: #969696 !important;
+}
+.date-list-wrap .animated-list__title {
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: .02em;
+}
+.date-list-wrap .animated-list__item:hover {
+  background: rgba(255,255,255,.055) !important;
+  color: #eee !important;
+}
+.date-list-wrap .animated-list__item[data-selected] {
+  border-color: rgba(255,255,255,.15) !important;
+  background: rgba(255,255,255,.065) !important;
+  color: #f2f2f2 !important;
+}
+.date-list-wrap .animated-list__rim { display: block !important; border-radius: 11px; }
+.date-list-wrap .animated-list__indicator {
+  display: block !important;
+  z-index: 2;
+  pointer-events: none;
+}
+.date-list-wrap .animated-list__ring {
+  border-radius: 11px !important;
+  background: rgba(255,255,255,.025) !important;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.24) !important;
+}
+
+.date-wheel-view {
+  --anchor-end-y: 170px;
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  min-width: 0;
+  min-height: 360px;
+  opacity: 0;
+  transform: translateX(22px) scale(.985);
+  pointer-events: none;
+  transition:
+    opacity .42s ease,
+    transform .58s cubic-bezier(.2,.82,.2,1);
+}
+.date-wheel-view.is-open {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  pointer-events: auto;
+}
+.date-wheel-anchor {
+  position: absolute;
+  z-index: 3;
+  top: var(--anchor-start-y);
+  left: 0;
+  display: flex;
+  align-items: center;
+  width: 100px;
+  height: 42px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 11px;
+  background: rgba(15,15,15,.86);
+  color: #e7e7e7;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transform: translateY(-50%);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+.date-wheel-view.is-open .date-wheel-anchor {
+  animation: wheel-anchor-settle .62s cubic-bezier(.18,.8,.2,1) both;
+}
+@keyframes wheel-anchor-settle {
+  from { top: var(--anchor-start-y); opacity: .2; }
+  to { top: var(--anchor-end-y); opacity: 1; }
+}
+.wheel-inline {
+  position: absolute;
+  top: calc(var(--anchor-start-y) - 155px);
+  left: 46px;
+  width: calc(100% - 46px);
+  height: 310px;
+  min-height: 0;
+  padding: 0;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+}
+.date-wheel-view.is-open .wheel-inline {
+  animation: wheel-pivot-settle .68s cubic-bezier(.18,.8,.2,1) both;
+}
+@keyframes wheel-pivot-settle {
+  from {
+    top: calc(var(--anchor-start-y) - 155px);
+    opacity: 0;
+    transform: translateX(28px) scale(.97);
+  }
+  to {
+    top: calc(var(--anchor-end-y) - 155px);
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+.wheel-inline .option-wheel {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: 0;
+  touch-action: none !important;
+  overscroll-behavior: contain;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  cursor: grab;
+}
+.wheel-inline .option-wheel--dragging { cursor: grabbing; }
+.wheel-inline .option-wheel__item {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: clamp(11px, 1vw, 14px) !important;
+  font-weight: 300;
+  letter-spacing: -.015em;
+  text-overflow: ellipsis;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.wheel-empty {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: #777;
+  font-size: 11px;
+  text-align: center;
+}
+.restore-date-list {
+  position: absolute;
+  z-index: 6;
+  left: 0;
+  bottom: 3px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 0 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 9px;
+  background: rgba(255,255,255,.045);
+  color: #bdbdbd;
+  font-size: 10px;
+  letter-spacing: .02em;
+  opacity: 0;
+  transform: translateY(7px);
+  transition:
+    opacity .28s ease .12s,
+    transform .34s cubic-bezier(.2,.8,.2,1) .12s,
+    background .2s ease,
+    border-color .2s ease;
+}
+.date-wheel-view.is-open .restore-date-list {
+  opacity: 1;
+  transform: translateY(0);
+}
+.restore-date-list:hover {
+  border-color: rgba(255,255,255,.27);
+  background: rgba(255,255,255,.085);
+  color: #f3f3f3;
+}
+
+/* ShapeWaves owns the opening reveal; the overlay only fades away afterwards. */
+.intro-overlay {
+  clip-path: none !important;
+  opacity: 1;
+  background: #050505;
+  transition: opacity .72s cubic-bezier(.22,.8,.2,1) !important;
+}
+.intro-overlay.is-entering { animation: none !important; }
+.intro-overlay.is-leaving {
+  clip-path: none !important;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .date-layout {
+    height: 242px;
+    min-height: 242px;
+  }
+  .date-layout.is-wheel-open {
+    height: 340px;
+    min-height: 340px;
+  }
+  .date-list-wrap .animated-list__viewport {
+    height: 226px;
+    max-height: 226px !important;
+  }
+  .date-wheel-view { --anchor-end-y: 150px; min-height: 340px; }
+  .date-wheel-anchor {
+    width: 92px;
+    height: 40px;
+    font-size: 9px;
+    padding: 0 7px;
+    border-radius: 10px;
+  }
+  .wheel-inline {
+    left: 40px;
+    width: calc(100% - 40px);
+    height: 286px;
+    top: calc(var(--anchor-start-y) - 143px);
+  }
+  .date-wheel-view.is-open .wheel-inline {
+    animation: wheel-pivot-settle-mobile .66s cubic-bezier(.18,.8,.2,1) both;
+  }
+  @keyframes wheel-pivot-settle-mobile {
+    from {
+      top: calc(var(--anchor-start-y) - 143px);
+      opacity: 0;
+      transform: translateX(24px) scale(.97);
+    }
+    to {
+      top: calc(var(--anchor-end-y) - 143px);
+      opacity: 1;
+      transform: translateX(0) scale(1);
+    }
+  }
+  .wheel-inline .option-wheel__item {
+    font-size: clamp(10px, 3.25vw, 12px) !important;
+  }
+  .restore-date-list {
+    min-height: 32px;
+    padding: 0 10px;
+    font-size: 9px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .date-layout,
+  .date-list-wrap,
+  .date-wheel-view,
+  .date-wheel-anchor,
+  .wheel-inline,
+  .restore-date-list,
+  .intro-overlay {
+    animation: none !important;
+    transition: none !important;
+  }
+}
