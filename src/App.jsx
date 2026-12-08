@@ -61,8 +61,11 @@ export default function App() {
   const [results, setResults] = useState(null);
   const [toast, setToast] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
+  const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
   const [introVisible, setIntroVisible] = useState(false);
   const [introLeaving, setIntroLeaving] = useState(false);
+  const dateLayoutRef = useRef(null);
+  const introTimers = useRef({ exit: null, remove: null, fallback: null });
   const cache = useRef(new Map());
   const requestId = useRef(0);
   const toastTimer = useRef(null);
@@ -71,6 +74,15 @@ export default function App() {
     setToast(message);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 2300);
+  }, []);
+
+  const finishIntro = useCallback(() => {
+    const timers = introTimers.current;
+    clearTimeout(timers.exit);
+    clearTimeout(timers.remove);
+    clearTimeout(timers.fallback);
+    timers.exit = setTimeout(() => setIntroLeaving(true), 2250);
+    timers.remove = setTimeout(() => setIntroVisible(false), 3000);
   }, []);
 
   const loadRepository = useCallback(async () => {
@@ -112,16 +124,18 @@ export default function App() {
   useEffect(() => { loadRepository(); }, [loadRepository]);
 
   useEffect(() => {
-    try {
-      if (!sessionStorage.getItem('bash-course-shape-intro') &&
-          !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        sessionStorage.setItem('bash-course-shape-intro', '1');
-        setIntroVisible(true);
-        const leave = setTimeout(() => setIntroLeaving(true), 2050);
-        const remove = setTimeout(() => setIntroVisible(false), 3000);
-        return () => { clearTimeout(leave); clearTimeout(remove); };
-      }
-    } catch {}
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    setIntroLeaving(false);
+    setIntroVisible(true);
+    introTimers.current.fallback = setTimeout(() => {
+      setIntroLeaving(true);
+      introTimers.current.remove = setTimeout(() => setIntroVisible(false), 750);
+    }, 6500);
+    return () => {
+      clearTimeout(introTimers.current.exit);
+      clearTimeout(introTimers.current.remove);
+      clearTimeout(introTimers.current.fallback);
+    };
   }, []);
 
   const getFolderItems = useCallback(path => {
@@ -153,6 +167,10 @@ export default function App() {
     [currentFolder, getFolderItems]
   );
   const lessonFileNames = useMemo(() => lessonFiles.map(file => file.name), [lessonFiles]);
+  const dateListItems = useMemo(
+    () => dateFolders.map(folder => ({ id: folder.path, title: folder.name, path: folder.path })),
+    [dateFolders]
+  );
 
   const fetchFile = useCallback(async file => {
     if (cache.current.has(file.path)) return cache.current.get(file.path);
@@ -199,6 +217,28 @@ export default function App() {
     setFileText('');
     setResults(null);
     setQuery('');
+  };
+
+  const handleDateSelect = (item, index) => {
+    const layout = dateLayoutRef.current;
+    const selectedRow = layout?.querySelector(`.animated-list__item[data-index="${index}"]`);
+    const layoutRect = layout?.getBoundingClientRect();
+    const rowRect = selectedRow?.getBoundingClientRect();
+    const startY = rowRect && layoutRect
+      ? rowRect.top + rowRect.height / 2 - layoutRect.top
+      : 110;
+    setWheelAnchorStartY(Math.max(18, Math.min(startY, 310)));
+    openFolder(item.path);
+    setWheelOpen(true);
+  };
+
+  const restoreDateList = () => {
+    requestId.current++;
+    setWheelOpen(false);
+    setCurrentFile(null);
+    setFileText('');
+    setFileLoading(false);
+    setResults(null);
   };
 
   const copyText = async text => {
@@ -337,54 +377,88 @@ export default function App() {
             <div className="panel-heading"><span>課程日期</span></div>
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
-                <div className={`date-layout ${wheelOpen ? 'has-wheel' : ''}`}>
-                  <div className="date-list-wrap">
+                <div ref={dateLayoutRef} className={`date-layout ${wheelOpen ? 'is-wheel-open' : ''}`}>
+                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`}>
                     <AnimatedList
-                      items={dateFolders.map(folder=>({id:folder.path,title:folder.name,path:folder.path}))}
-                      onItemSelect={item=>{openFolder(item.path);setWheelOpen(true);}}
+                      items={dateListItems}
+                      onItemSelect={handleDateSelect}
                       initialSelectedIndex={-1}
                       selectOnHover={false}
                       enableArrowNavigation
                       animation="pop"
                       animateOnce={false}
-                      stagger={0.065}
+                      stagger={0.075}
                       showGradients
+                      fadeSize={42}
                       displayScrollbar
                       frame
                       theme="dark"
                       width="100%"
-                      maxHeight={560}
-                      gap={7}
-                      radius={9}
-                      style={{'--al-ink':'#e8e8e8','--al-muted':'#858585','--al-tile':'transparent','--al-tile-edge':'rgba(255,255,255,.12)','--al-well':'transparent','--al-ring':'rgba(255,255,255,.32)','--al-ring-fill':'rgba(255,255,255,.055)'}}
+                      maxHeight={244}
+                      gap={9}
+                      radius={12}
+                      style={{
+                        '--al-frame': 'rgba(255,255,255,.025)',
+                        '--al-frame-edge': 'rgba(255,255,255,.14)',
+                        '--al-frame-highlight': 'rgba(255,255,255,.065)',
+                        '--al-frame-shadow': '0 16px 36px -24px rgba(0,0,0,.8)',
+                        '--al-tile': 'rgba(255,255,255,.018)',
+                        '--al-tile-edge': 'rgba(255,255,255,.08)',
+                        '--al-tile-highlight': 'rgba(255,255,255,.055)',
+                        '--al-tile-shadow': '0 4px 12px -8px rgba(0,0,0,.65)',
+                        '--al-ink': '#e8e8e8',
+                        '--al-muted': '#858585',
+                        '--al-thumb': 'rgba(255,255,255,.28)',
+                        '--al-ring': 'rgba(255,255,255,.28)',
+                        '--al-ring-fill': 'rgba(255,255,255,.045)'
+                      }}
                     />
                   </div>
-                  {wheelOpen && (
+
+                  <div
+                    className={`date-wheel-view ${wheelOpen ? 'is-open' : ''}`}
+                    aria-hidden={!wheelOpen}
+                    style={{ '--anchor-start-y': `${wheelAnchorStartY}px` }}
+                  >
+                    <div className="date-wheel-anchor">{wheelOpen ? currentFolder : ''}</div>
                     <div className="wheel-inline" aria-label="選擇課程檔案">
-                      {lessonFiles.length ? (
+                      {wheelOpen && lessonFiles.length ? (
                         <OptionWheel
                           key={currentFolder}
                           items={lessonFileNames}
                           defaultSelected={0}
-                          onSelect={index=>{const selected=lessonFiles[index];if(selected)openFile(selected);}}
+                          onSelect={index => {
+                            const selected = lessonFiles[index];
+                            if (selected) openFile(selected);
+                          }}
                           textColor="#777777"
                           activeColor="#f4f4f4"
-                          side="right"
-                          fontSize={0.94}
-                          spacing={2.15}
-                          curve={0.55}
-                          tilt={5}
+                          side="left"
+                          fontSize={0.92}
+                          spacing={2.2}
+                          curve={0.58}
+                          tilt={7}
                           blur={0}
-                          fade={0.24}
-                          minOpacity={0.12}
-                          smoothing={90}
-                          inset={8}
+                          fade={0.22}
+                          minOpacity={0.1}
+                          smoothing={85}
+                          inset={32}
                           draggable
                           loop={false}
                         />
-                      ) : <div className="wheel-empty">這堂課沒有可選檔案</div>}
+                      ) : wheelOpen ? <div className="wheel-empty">這堂課沒有可選檔案</div> : null}
                     </div>
-                  )}
+                    <button
+                      className="restore-date-list"
+                      type="button"
+                      onClick={restoreDateList}
+                      tabIndex={wheelOpen ? 0 : -1}
+                      aria-hidden={!wheelOpen}
+                    >
+                      <ArrowLeft size={14} />
+                      喚回日期選單
+                    </button>
+                  </div>
                 </div>
               ) : <div className="date-fallback">{rootFolders.length ? '沒有日期資料夾' : '尚無課程資料夾'}</div>}
           </aside>
@@ -455,7 +529,9 @@ export default function App() {
               splashStrength={0.8}
               glow={0.24}
               intro
-              introDuration={2}
+              introDuration={2.2}
+              onReady={finishIntro}
+              onError={finishIntro}
             />
           </div>
           <div className="intro-copy">
