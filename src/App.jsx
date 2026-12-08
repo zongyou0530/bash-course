@@ -74,6 +74,7 @@ export default function App() {
   }, []);
 
   const loadRepository = useCallback(async () => {
+    requestId.current++;
     setLoading(true);
     setStatus('連線中');
     setStatusState('pending');
