@@ -1141,3 +1141,43 @@ body { background: #050505 !important; color: #ededed; }
 .global-wave-background .shape-waves { background: #050505 !important; }
 .global-wave-background .shape-waves__fallback { z-index: 1 !important; opacity: 1 !important; background: transparent !important; }
 .global-wave-background .shape-waves__canvas { display: none !important; }
+
+
+/* Fade the animated backdrop as the search field enters. */
+.global-wave-background {
+  opacity: .92 !important;
+  transition: opacity 1.25s ease !important;
+  will-change: opacity;
+}
+.global-wave-background--playing { opacity: .92 !important; }
+.global-wave-background--entering,
+.global-wave-background--settled {
+  opacity: .075 !important;
+  transition-delay: .48s !important;
+}
+.intro-code-mark {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: rgba(238, 238, 238, .9);
+  font-family: "JetBrains Mono", "SFMono-Regular", Consolas, monospace;
+  font-size: clamp(76px, 16vw, 190px);
+  font-weight: 600;
+  letter-spacing: -.12em;
+  line-height: 1;
+  text-shadow: 0 0 34px rgba(255,255,255,.12);
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition: opacity .48s ease, transform .7s cubic-bezier(.2,.8,.2,1);
+  pointer-events: none;
+}
+.global-wave-background--entering .intro-code-mark,
+.global-wave-background--settled .intro-code-mark {
+  opacity: 0;
+  transform: translateY(-12px) scale(.94);
+}
+@media (prefers-reduced-motion: reduce) {
+  .global-wave-background, .intro-code-mark { transition: none !important; }
+}
