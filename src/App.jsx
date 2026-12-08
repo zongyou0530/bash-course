@@ -5,7 +5,7 @@ import hljs from 'highlight.js';
 import { Search, RefreshCw, House, Folder, FileCode2, FileText, ChevronRight, ArrowLeft, Copy, CalendarDays, X, AlertTriangle, LoaderCircle } from 'lucide-react';
 import FoldText from './components/text/FoldText.jsx';
 import ShapeWaves from './components/backgrounds/ShapeWaves.jsx';
-import OptionWheel from './components/selection/OptionWheel.jsx';
+import AnimatedList from './components/lists/AnimatedList.jsx';
 
 const OWNER = 'zongyou0530';
 const REPO = 'bash-course';
@@ -59,10 +59,7 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [results, setResults] = useState(null);
   const [toast, setToast] = useState('');
-  const [wheelOpen, setWheelOpen] = useState(false);
   const [introStage, setIntroStage] = useState('playing');
-  const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
-  const dateLayoutRef = useRef(null);
   const cache = useRef(new Map());
   const requestId = useRef(0);
   const toastTimer = useRef(null);
@@ -143,13 +140,6 @@ export default function App() {
 
   const rootFolders = useMemo(() => getFolderItems('').filter(item => item.type === 'tree'), [getFolderItems]);
   const dateFolders = useMemo(() => rootFolders.filter(item => /^\d{4}[.-]\d{2}[.-]\d{2}/.test(item.name)), [rootFolders]);
-  const wheelFolders = dateFolders.length ? dateFolders : rootFolders;
-  const currentFolder = currentPath ? currentPath.split('/')[0] : '';
-  const lessonFiles = useMemo(
-    () => currentFolder ? getFolderItems(currentFolder).filter(item => item.type === 'blob') : [],
-    [currentFolder, getFolderItems]
-  );
-  const lessonFileNames = useMemo(() => lessonFiles.map(file => file.name), [lessonFiles]);
   const dateListItems = useMemo(
     () => dateFolders.map(folder => ({ id: folder.path, title: folder.name, path: folder.path })),
     [dateFolders]
@@ -202,27 +192,7 @@ export default function App() {
     setQuery('');
   };
 
-  const handleDateSelect = (item, index) => {
-    const layout = dateLayoutRef.current;
-    const selectedRow = layout?.querySelector(`.date-picker-item[data-index="${index}"]`);
-    const layoutRect = layout?.getBoundingClientRect();
-    const rowRect = selectedRow?.getBoundingClientRect();
-    const startY = rowRect && layoutRect
-      ? rowRect.top + rowRect.height / 2 - layoutRect.top
-      : 110;
-    setWheelAnchorStartY(Math.max(18, Math.min(startY, 310)));
-    openFolder(item.path);
-    setWheelOpen(true);
-  };
-
-  const restoreDateList = () => {
-    requestId.current++;
-    setWheelOpen(false);
-    setCurrentFile(null);
-    setFileText('');
-    setFileLoading(false);
-    setResults(null);
-  };
+  const handleDateSelect = item => openFolder(item.path);
 
   const copyText = async text => {
     try {
@@ -283,14 +253,11 @@ export default function App() {
         event.preventDefault();
         document.getElementById('course-search')?.focus();
       }
-      if (event.key === 'Escape') {
-        if (wheelOpen) setWheelOpen(false);
-        else if (document.activeElement?.id === 'course-search') setQuery('');
-      }
+      if (event.key === 'Escape' && document.activeElement?.id === 'course-search') setQuery('');
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
-  }, [wheelOpen]);
+  }, []);
 
   const breadcrumbs = useMemo(() => {
     const parts = currentPath ? currentPath.split('/') : [];
@@ -313,38 +280,39 @@ export default function App() {
     return DOMPurify.sanitize(marked.parse(fileText), {USE_PROFILES:{html:true}});
   }, [currentFile,fileText]);
 
-  const renderFolderItem = (item,index) => {
-    const folder = item.type === 'tree';
-    return (
-      <button className="file-row" key={item.path} style={{animationDelay:`${Math.min(index*28,280)}ms`}}
-        onClick={() => folder ? openFolder(item.path) : openFile(item)}>
-        <span className="file-glyph">{fileGlyph(item)}</span>
-        <span className="file-info">
-          <span className="file-name">{item.name}</span>
-          <span className="file-meta">{folder ? '資料夾' : `${extension(item.path).toUpperCase() || 'FILE'} · ${sizeLabel(item.size)}`}</span>
-        </span>
-        <ChevronRight size={18} className="file-arrow" />
-      </button>
-    );
-  };
-
   const heading = currentFile ? currentFile.name : (currentPath ? currentPath.split('/').pop() : '課程檔案');
   const subheading = currentFile ? currentFile.path : currentPath || '選擇日期或資料夾，瀏覽課程內容。';
-  const selectedDateParts = /^(\d{4})[.-](\d{2})[.-](\d{2})/.exec(currentFolder);
   const isMarkdown = currentFile && ['md','markdown'].includes(extension(currentFile.path));
 
   return (
     <div className="site-shell">
       <div className={`global-wave-background global-wave-background--${introStage}`} aria-hidden="true">
         <ShapeWaves
-          shapes="mixed" cellSize={9} dotSize={0.78}
-          color="#a6a6a6" hoverColor="#ffffff" backgroundColor="#050505"
-          speed={0.78} scale={1.12} contrast={1.42} brightness={0.76}
-          flow={0.08} fade={0.12} interactive={false}
-          splashRadius={76} splashStrength={0.8} glow={0.3}
-          intro introDuration={2.8} fallbackOnly
+          text="</>"
+          fontFamily='Geist, "Geist Sans", system-ui, sans-serif'
+          fontWeight={500}
+          textSize={0.6}
+          shapes="mixed"
+          cellSize={10}
+          dotSize={0.75}
+          color="#929292"
+          hoverColor="#ffffff"
+          backgroundColor="#000000"
+          speed={1}
+          scale={1}
+          contrast={1}
+          brightness={0.4}
+          flow={0}
+          direction={0}
+          fade={0.25}
+          interactive={true}
+          splashRadius={40}
+          splashStrength={0.4}
+          glow={0.35}
+          intro={true}
+          introDuration={1.6}
+          paused={false}
         />
-        <div className="intro-code-mark" aria-hidden="true">&lt;/&gt;</div>
       </div>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className={`app-shell app-shell--${introStage}`}>
@@ -375,76 +343,35 @@ export default function App() {
             <div className="panel-heading"><span>課程日期</span></div>
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
-                <div ref={dateLayoutRef} className={`date-layout ${wheelOpen ? 'is-wheel-open' : ''}`}>
-                  <div className="date-list-wrap">
-                    <div className="date-picker-list" aria-label="課程日期清單">
-                      {dateListItems.map((item, index) => (
-                        <button
-                          type="button"
-                          key={item.id}
-                          className="date-picker-item"
-                          data-index={index}
-                          aria-label={`開啟課程日期 ${item.title}`}
-                          onClick={() => handleDateSelect(item, index)}
-                        >
-                          <span>{item.title}</span>
-                          <ChevronRight size={14} aria-hidden="true" />
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div
-                    className={`date-wheel-view ${wheelOpen ? 'is-open' : ''}`}
-                    aria-hidden={!wheelOpen}
-                    style={{ '--anchor-start-y': `${wheelAnchorStartY}px` }}
-                  >
-                    <div className="date-wheel-anchor">
-                      <span className="date-anchor-label">課程日期</span>
-                      <strong className="date-anchor-day">{selectedDateParts?.[3] || '—'}</strong>
-                      <span className="date-anchor-meta">
-                        {selectedDateParts ? `${selectedDateParts[1]}.${selectedDateParts[2]}` : currentFolder}
-                      </span>
-                      <i className="date-anchor-node" aria-hidden="true" />
-                    </div>
-                    <div className="wheel-inline" aria-label="選擇課程檔案">
-                      {wheelOpen && lessonFiles.length ? (
-                        <OptionWheel
-                          key={currentFolder}
-                          items={lessonFileNames}
-                          defaultSelected={0}
-                          onSelect={index => {
-                            const selected = lessonFiles[index];
-                            if (selected) openFile(selected);
-                          }}
-                          textColor="#777777"
-                          activeColor="#f4f4f4"
-                          side="left"
-                          fontSize={0.92}
-                          spacing={2.2}
-                          curve={0.58}
-                          tilt={7}
-                          blur={0}
-                          fade={0.22}
-                          minOpacity={0.1}
-                          smoothing={85}
-                          inset={54}
-                          draggable
-                          loop={false}
-                        />
-                      ) : wheelOpen ? <div className="wheel-empty">這堂課沒有可選檔案</div> : null}
-                    </div>
-                    <button
-                      className="restore-date-list"
-                      type="button"
-                      onClick={restoreDateList}
-                      tabIndex={wheelOpen ? 0 : -1}
-                      aria-hidden={!wheelOpen}
-                    >
-                      <ArrowLeft size={14} />
-                      喚回日期選單
-                    </button>
-                  </div>
+                <div className="date-list-wrap">
+                  <AnimatedList
+                    key={`dates-${currentPath.split('/')[0] || 'root'}`}
+                    items={dateListItems}
+                    initialSelectedIndex={dateListItems.findIndex(item => item.path === (currentPath.split('/')[0] || ''))}
+                    onItemSelect={item => handleDateSelect(item)}
+                    selectOnHover={false}
+                    enableArrowNavigation
+                    animation="slide"
+                    animateOnce
+                    stagger={0.035}
+                    showGradients
+                    displayScrollbar={false}
+                    frame={false}
+                    theme="dark"
+                    accentColor="#d0d0d0"
+                    radius={9}
+                    gap={4}
+                    width="100%"
+                    maxHeight={320}
+                    className="date-animated-list"
+                    itemClassName="date-animated-list__item"
+                    renderItem={item => (
+                      <>
+                        <span className="date-option-title">{item.title}</span>
+                        <ChevronRight size={14} aria-hidden="true" />
+                      </>
+                    )}
+                  />
                 </div>
               ) : <div className="date-fallback">{rootFolders.length ? '沒有日期資料夾' : '尚無課程資料夾'}</div>}
           </aside>
@@ -468,10 +395,39 @@ export default function App() {
                 results ? (
                   <div className="results">
                     <div className="results-label">找到 {results.length} 個符合項目</div>
-                    {results.map(({file,snippet,matchedBy})=><button className="result-card" key={file.path} onClick={()=>openFile(file)}>
-                      <span className="file-glyph">{fileGlyph(file)}</span><span className="result-main"><strong>{file.name}</strong><small>{file.path} · {matchedBy}</small>{snippet&&<em>{snippet}</em>}</span><ChevronRight size={17}/>
-                    </button>)}
-                    {!results.length&&<div className="empty"><Search size={24}/>找不到符合的內容</div>}
+                    {results.length ? (
+                      <AnimatedList
+                        items={results.map(({file,snippet,matchedBy}) => ({
+                          ...file, id:file.path, title:file.name, description:file.path, meta:matchedBy, snippet
+                        }))}
+                        onItemSelect={(_,index) => openFile(results[index].file)}
+                        selectOnHover={false}
+                        enableArrowNavigation
+                        animation="slide"
+                        animateOnce
+                        stagger={0.025}
+                        showGradients
+                        displayScrollbar={false}
+                        frame={false}
+                        theme="dark"
+                        radius={9}
+                        gap={4}
+                        width="100%"
+                        maxHeight={480}
+                        className="result-animated-list"
+                        renderItem={item => (
+                          <>
+                            <span className="file-glyph">{fileGlyph(item)}</span>
+                            <span className="result-main">
+                              <strong>{item.name}</strong>
+                              <small>{item.path} · {item.meta}</small>
+                              {item.snippet && <em>{item.snippet}</em>}
+                            </span>
+                            <ChevronRight size={17} />
+                          </>
+                        )}
+                      />
+                    ) : <div className="empty"><Search size={24}/>找不到符合的內容</div>}
                   </div>
                 ) : currentFile ? (
                   fileLoading ? <div className="empty"><LoaderCircle className="spin" size={24}/>正在讀取檔案內容……</div> :
@@ -482,8 +438,41 @@ export default function App() {
                     <div className="code-scroll"><pre><code className="hljs" dangerouslySetInnerHTML={{__html:htmlContent}}/></pre></div>
                     <div className="code-footer"><span>{fileText.split('\n').length} 行 · {sizeLabel(new Blob([fileText]).size)}</span><button onClick={()=>copyText(fileText)}><Copy size={13}/> 複製程式碼</button></div>
                   </div>
-                ) : folderItems.length ? <div className="file-list">{folderItems.map(renderFolderItem)}</div> :
-                  <div className="empty"><Folder size={27}/><strong>這個資料夾是空的</strong><span>目前沒有找到檔案或子資料夾。</span></div>
+                ) : folderItems.length ? (
+                  <AnimatedList
+                    items={folderItems}
+                    onItemSelect={(_,index) => {
+                      const selected = folderItems[index];
+                      if (!selected) return;
+                      if (selected.type === 'tree') openFolder(selected.path);
+                      else openFile(selected);
+                    }}
+                    selectOnHover={false}
+                    enableArrowNavigation
+                    animation="slide"
+                    animateOnce
+                    stagger={0.025}
+                    showGradients
+                    displayScrollbar={false}
+                    frame={false}
+                    theme="dark"
+                    radius={9}
+                    gap={4}
+                    width="100%"
+                    maxHeight={520}
+                    className="file-animated-list"
+                    renderItem={item => (
+                      <>
+                        <span className="file-glyph">{fileGlyph(item)}</span>
+                        <span className="file-info">
+                          <span className="file-name">{item.name}</span>
+                          <span className="file-meta">{item.type === 'tree' ? '資料夾' : `${extension(item.path).toUpperCase() || 'FILE'} · ${sizeLabel(item.size)}`}</span>
+                        </span>
+                        <ChevronRight size={18} className="file-arrow" />
+                      </>
+                    )}
+                  />
+                ) : <div className="empty"><Folder size={27}/><strong>這個資料夾是空的</strong><span>目前沒有找到檔案或子資料夾。</span></div>
               }
             </div>
           </section>
