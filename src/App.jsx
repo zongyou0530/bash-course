@@ -152,6 +152,7 @@ export default function App() {
     () => currentFolder ? getFolderItems(currentFolder).filter(item => item.type === 'blob') : [],
     [currentFolder, getFolderItems]
   );
+  const lessonFileNames = useMemo(() => lessonFiles.map(file => file.name), [lessonFiles]);
 
   const fetchFile = useCallback(async file => {
     if (cache.current.has(file.path)) return cache.current.get(file.path);
@@ -313,9 +314,6 @@ export default function App() {
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className="app-shell">
         <header className="hero">
-          <div className="hero-waves" aria-hidden="true">
-            <ShapeWaves shapes="mixed" cellSize={13} dotSize={0.68} color="#777777" hoverColor="#f0f0f0" backgroundColor="#080808" speed={0.55} scale={1.1} contrast={1.05} brightness={0.48} flow={0.08} fade={0.28} interactive splashRadius={56} splashStrength={0.55} glow={0.12} intro introDuration={1.5}/>
-          </div>
           <div className="hero-top">
             <div className="hero-mark">BASH COURSE</div>
             <div className="hero-tools">
@@ -324,6 +322,7 @@ export default function App() {
             </div>
           </div>
           <div className="hero-title">
+            <span className="hero-cn">計算機實務與應用</span>
             <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
           </div>
           <div className="search-row">
@@ -343,14 +342,15 @@ export default function App() {
                     <AnimatedList
                       items={dateFolders.map(folder=>({id:folder.path,title:folder.name,path:folder.path}))}
                       onItemSelect={item=>{openFolder(item.path);setWheelOpen(true);}}
-                      initialSelectedIndex={Math.max(0,dateFolders.findIndex(folder=>folder.path===currentFolder))}
+                      initialSelectedIndex={-1}
                       selectOnHover={false}
                       enableArrowNavigation
                       animation="pop"
+                      animateOnce={false}
                       stagger={0.065}
-                      showGradients={false}
-                      displayScrollbar={false}
-                      frame={false}
+                      showGradients
+                      displayScrollbar
+                      frame
                       theme="dark"
                       width="100%"
                       maxHeight={560}
@@ -364,9 +364,9 @@ export default function App() {
                       {lessonFiles.length ? (
                         <OptionWheel
                           key={currentFolder}
-                          items={lessonFiles.map(file=>file.name)}
+                          items={lessonFileNames}
                           defaultSelected={0}
-                          onChange={index=>{const selected=lessonFiles[index];if(selected)openFile(selected);}}
+                          onSelect={index=>{const selected=lessonFiles[index];if(selected)openFile(selected);}}
                           textColor="#777777"
                           activeColor="#f4f4f4"
                           side="right"
@@ -374,10 +374,10 @@ export default function App() {
                           spacing={2.15}
                           curve={0.55}
                           tilt={5}
-                          blur={0.8}
+                          blur={0}
                           fade={0.24}
                           minOpacity={0.12}
-                          smoothing={145}
+                          smoothing={90}
                           inset={8}
                           draggable
                           loop={false}
@@ -435,7 +435,7 @@ export default function App() {
 
 
       {introVisible && (
-        <div className={`intro-overlay ${introLeaving ? 'is-leaving' : ''}`} aria-hidden="true">
+        <div className={`intro-overlay ${introLeaving ? 'is-leaving' : 'is-entering'}`} aria-hidden="true">
           <div className="intro-waves">
             <ShapeWaves
               shapes="mixed"
@@ -455,7 +455,7 @@ export default function App() {
               splashStrength={0.8}
               glow={0.24}
               intro
-              introDuration={2.4}
+              introDuration={2}
             />
           </div>
           <div className="intro-copy">
