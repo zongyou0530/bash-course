@@ -133,11 +133,10 @@ const OptionWheel = ({
   }, []);
 
   const startLoop = useCallback(() => {
-    if (rafRef.current != null) {
-      cancelAnimationFrame(rafRef.current);
+    if (rafRef.current == null) {
+      lastRef.current = performance.now();
+      rafRef.current = requestAnimationFrame(runFrame);
     }
-    lastRef.current = performance.now();
-    rafRef.current = requestAnimationFrame(runFrame);
   }, [runFrame]);
 
   // Optional tick on selection change, throttled so fast scrolling can't spam
@@ -165,20 +164,24 @@ const OptionWheel = ({
     let index = Math.round(value);
     if (cfg.loop) index = ((index % cfg.count) + cfg.count) % cfg.count;
     else index = Math.min(Math.max(index, 0), cfg.count - 1);
+    selectedRef.current = index;
+    setSelectedIndex(index);
     onSelectRef.current?.(index, cfg.items[index]);
   }, []);
 
   const applyTarget = useCallback(
     (value, snap) => {
       const cfg = cfgRef.current;
+      if (!cfg.count) return;
       let v = value;
       if (!cfg.loop) v = Math.min(Math.max(v, 0), Math.max(cfg.count - 1, 0));
       if (snap) v = Math.round(v);
       targetRef.current = v;
-      const idx = ((Math.round(v) % cfg.count) + cfg.count) % cfg.count;
+      const idx = cfg.loop
+        ? ((Math.round(v) % cfg.count) + cfg.count) % cfg.count
+        : Math.min(Math.max(Math.round(v), 0), cfg.count - 1);
       if (idx !== selectedRef.current) {
         selectedRef.current = idx;
-        setSelectedIndex(idx);
         onChangeRef.current?.(idx, cfg.items[idx]);
         playTick();
       }
