@@ -308,48 +308,58 @@ export default function App() {
     <div className="site-shell">
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className="app-shell">
-        <header className="hero glass">
+        <header className="hero">
+          <div className="hero-waves" aria-hidden="true">
+            <ShapeWaves shapes="mixed" cellSize={13} dotSize={0.68} color="#777777" hoverColor="#f0f0f0" backgroundColor="#080808" speed={0.55} scale={1.1} contrast={1.05} brightness={0.48} flow={0.08} fade={0.28} interactive splashRadius={56} splashStrength={0.55} glow={0.12} intro introDuration={1.5}/>
+          </div>
           <div className="hero-top">
-            <div className="hero-mark"><span className="hero-mark-dot" /> BASH / COURSE</div>
+            <div className="hero-mark">BASH COURSE</div>
             <div className="hero-tools">
               <div className={`connection ${statusState}`}><i />{status}</div>
-              <button className="icon-button" onClick={loadRepository} title="重新載入資料" aria-label="重新載入資料"><RefreshCw size={17}/></button>
+              <button className="icon-button" onClick={loadRepository} title="重新載入" aria-label="重新載入"><RefreshCw size={16}/></button>
             </div>
           </div>
           <div className="hero-title">
-            <div className="hero-cn">計算機實務應用</div>
-            <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.1rem, 8vw, 6.2rem)" fontWeight={800} color="#dcecff" /></h1>
-            <svg width="0" height="0" aria-hidden="true"><defs><linearGradient id="fold-gradient"><stop offset="0%" stopColor="#e5f1ff"/><stop offset="55%" stopColor="#8fc5ff"/><stop offset="100%" stopColor="#b6e8ff"/></linearGradient></defs></svg>
-            <p className="hero-desc">Bash scripts · Course notes · Practice</p>
+            <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
           </div>
           <div className="search-row">
-            <Search size={19} />
-            <input id="course-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋檔案名稱、程式碼內容……" autoComplete="off" />
+            <Search size={17} />
+            <input id="course-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋檔案或程式碼" autoComplete="off" />
             {query ? <button className="clear-search" onClick={()=>setQuery('')} aria-label="清除搜尋"><X size={16}/></button> : <kbd>/</kbd>}
           </div>
         </header>
 
         <main className="workspace">
-          <aside className="panel glass date-panel">
-            <div className="panel-heading">
-              <div><span className="panel-icon"><CalendarDays size={16}/></span><span>課程日期</span></div>
-              <button className="wheel-trigger" onClick={()=>setWheelOpen(true)} disabled={!wheelFolders.length}>日期索引 <ChevronRight size={14}/></button>
-            </div>
-            {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/> 載入日期……</div> :
+          <aside className="date-panel">
+            <div className="panel-heading"><span>課程日期</span></div>
+            {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
-                <AnimatedList
-                  items={dateFolders.map(folder=>({id:folder.path,title:folder.name,description:'開啟課程資料夾',meta:'DATE',icon:<span className="date-icon">▣</span>,path:folder.path}))}
-                  onItemSelect={item=>openFolder(item.path)}
-                  initialSelectedIndex={Math.max(0,dateFolders.findIndex(folder=>folder.path===currentFolder))}
-                  selectOnHover={false} enableArrowNavigation animation="pop" stagger={0.055}
-                  showGradients={false} displayScrollbar frame={false} theme="dark"
-                  width="100%" maxHeight={520} gap={8} radius={13}
-                  style={{'--al-ink':'#e6f1ff','--al-muted':'rgba(191,213,241,.55)','--al-tile':'rgba(17,39,67,.46)','--al-tile-edge':'rgba(171,207,248,.14)','--al-well':'rgba(255,255,255,.035)'}}
-                />
-              ) : (
-                <div className="date-fallback">{rootFolders.length ? '目前沒有日期命名的資料夾' : '尚無課程資料夾'}</div>
-              )}
-            <button className="root-button" onClick={()=>openFolder('')}><House size={16}/> 回到根目錄</button>
+                <div className={`date-layout ${wheelOpen ? 'has-wheel' : ''}`}>
+                  <div className="date-list-wrap">
+                    <AnimatedList
+                      items={dateFolders.map(folder=>({id:folder.path,title:folder.name,path:folder.path}))}
+                      onItemSelect={item=>{openFolder(item.path);setWheelOpen(true);}}
+                      initialSelectedIndex={Math.max(0,dateFolders.findIndex(folder=>folder.path===currentFolder))}
+                      selectOnHover={false} enableArrowNavigation animation="pop" stagger={0.045}
+                      showGradients={false} displayScrollbar frame={false} theme="dark"
+                      width="100%" maxHeight={560} gap={5} radius={8}
+                      style={{'--al-ink':'#e8e8e8','--al-muted':'#858585','--al-tile':'transparent','--al-tile-edge':'transparent','--al-well':'transparent'}}
+                    />
+                  </div>
+                  {wheelOpen && <div className="wheel-inline" aria-label="課程日期選擇器">
+                    <OptionWheel
+                      key={currentFolder || 'date-wheel'}
+                      items={wheelFolders.map(item=>item.name)}
+                      defaultSelected={Math.max(0,wheelFolders.findIndex(item=>item.path===currentFolder))}
+                      onChange={index=>{const selected=wheelFolders[index];if(selected)openFolder(selected.path);}}
+                      textColor="#777777" activeColor="#f2f2f2" side="right"
+                      fontSize={1.12} spacing={1.8} curve={0.7} tilt={4}
+                      blur={1.2} fade={0.22} smoothing={170} inset={4}
+                      draggable loop={false}
+                    />
+                  </div>}
+                </div>
+              ) : <div className="date-fallback">{rootFolders.length ? '沒有日期資料夾' : '尚無課程資料夾'}</div>}
           </aside>
 
           <section className="panel glass content-panel">
@@ -391,20 +401,11 @@ export default function App() {
             </div>
           </section>
         </main>
-        <footer className="footer">蔡宗佑 <span>·</span> Bash Course <span>·</span> Powered by GitHub Pages</footer>
       </div>
 
-      {wheelOpen && <div className="wheel-backdrop" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)setWheelOpen(false);}}>
-        <section className="wheel-dialog glass" role="dialog" aria-modal="true" aria-label="選擇課程日期">
-          <div className="wheel-dialog-head"><div><small>DATE SELECTOR</small><h3>選擇日期</h3></div><button className="icon-button" onClick={()=>setWheelOpen(false)} aria-label="關閉"><X size={18}/></button></div>
-          <div className="wheel-stage"><OptionWheel items={wheelFolders.map(item=>item.name)} defaultSelected={Math.max(0,wheelFolders.findIndex(item=>item.path===currentFolder))} onChange={index=>{const selected=wheelFolders[index];if(selected){openFolder(selected.path);setWheelOpen(false);}}} textColor="#7892b2" activeColor="#edf6ff" side="left" fontSize={2.1} spacing={1.42} curve={0.85} tilt={5} blur={2} fade={0.25} smoothing={180} inset={28} draggable loop={false}/></div>
-          <div className="wheel-hint">滾動、拖曳或使用方向鍵選擇</div>
-        </section>
-      </div>}
 
-      {introVisible && <div className={`intro-overlay ${introLeaving?'is-leaving':''}`} aria-hidden="true">
-        <ShapeWaves shapes="mixed" cellSize={11} dotSize={0.72} color="#8fbfff" hoverColor="#eaf5ff" backgroundColor="#050d1c" speed={0.75} scale={1.15} contrast={1.05} brightness={0.56} flow={0.12} direction={0} fade={0.18} interactive={false} glow={0.55} intro introDuration={1.15} onError={()=>setIntroVisible(false)}/>
-      </div>}
+
+
 
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
