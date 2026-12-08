@@ -295,14 +295,11 @@ export default function ShapeWaves({
   introKey = 0,
   paused = false,
   onError,
-  fallbackOnly = false,
   className = ''
 }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [fallback, setFallback] = useState(fallbackOnly);
-  const fallbackCanvasRef = useRef(null);
   const settingsRef = useRef(null);
   const applySettingsRef = useRef(() => {});
   const applyMaskRef = useRef(() => {});
@@ -375,11 +372,6 @@ export default function ShapeWaves({
   }, [introKey]);
 
   useEffect(() => {
-    if (fallbackOnly) {
-      setReady(false);
-      setFallback(true);
-      return undefined;
-    }
     const root = rootRef.current;
     const canvas = canvasRef.current;
     if (!root || !canvas) return undefined;
@@ -478,7 +470,6 @@ export default function ShapeWaves({
       gpu = undefined;
       failedGpu?.dispose();
       setReady(false);
-      setFallback(true);
       onErrorRef.current?.(error instanceof Error ? error : new Error(String(error)));
     };
 
@@ -843,79 +834,14 @@ export default function ShapeWaves({
     };
   }, []);
 
-
-  // Animated 2D fallback for browsers/devices where WebGPU cannot initialize.
-  useEffect(() => {
-    if (!fallback) return undefined;
-    const canvas = fallbackCanvasRef.current;
-    if (!canvas) return undefined;
-    const context = canvas.getContext('2d');
-    if (!context) return undefined;
-    let raf = 0;
-    let width = 0;
-    let height = 0;
-    let dpr = 1;
-    const started = performance.now();
-    const resize = () => {
-      const rect = canvas.getBoundingClientRect();
-      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
-      width = Math.max(1, Math.round(rect.width * dpr));
-      height = Math.max(1, Math.round(rect.height * dpr));
-      canvas.width = width;
-      canvas.height = height;
-    };
-    const observer = new ResizeObserver(resize);
-    observer.observe(canvas);
-    resize();
-    const draw = now => {
-      const settings = settingsRef.current;
-      const cell = Math.max(6, settings.cellSize * dpr);
-      const t = (now - started) * 0.001 * settings.speed;
-      context.clearRect(0, 0, width, height);
-      const rgb = parseColor(settings.color, '#929292').map(v => Math.round(v * 255));
-      for (let y = cell * 0.5; y < height; y += cell) {
-        for (let x = cell * 0.5; x < width; x += cell) {
-          const wave = (Math.sin(x * 0.012 + t * 1.35) + Math.cos(y * 0.014 - t) + Math.sin((x + y) * 0.008 + t * 0.7)) / 3;
-          const amount = Math.max(0, Math.min(1, 0.28 + wave * 0.42));
-          const radius = Math.max(1, cell * settings.dotSize * (0.18 + amount * 0.3));
-          const alpha = Math.max(0.08, Math.min(0.9, amount * settings.brightness * 1.5));
-          context.fillStyle = `rgba(${rgb[0]},${rgb[1]},${rgb[2]},${alpha})`;
-          const mode = (Math.floor(x / cell) + Math.floor(y / cell)) % 3;
-          if (mode === 0) {
-            context.beginPath();
-            context.arc(x, y, radius, 0, Math.PI * 2);
-            context.fill();
-          } else if (mode === 1) {
-            context.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-          } else {
-            context.beginPath();
-            context.moveTo(x, y - radius * 1.25);
-            context.lineTo(x + radius, y + radius);
-            context.lineTo(x - radius, y + radius);
-            context.closePath();
-            context.fill();
-          }
-        }
-      }
-      raf = requestAnimationFrame(draw);
-    };
-    raf = requestAnimationFrame(draw);
-    return () => {
-      cancelAnimationFrame(raf);
-      observer.disconnect();
-    };
-  }, [fallback]);
-
   return (
     <div
       ref={rootRef}
       className={`shape-waves ${className}`}
       data-ready={ready}
-      data-fallback={fallback}
       style={{ backgroundColor }}
       aria-hidden="true"
     >
-      <canvas ref={fallbackCanvasRef} className="shape-waves__fallback" aria-hidden="true" />
       <canvas ref={canvasRef} className="shape-waves__canvas" />
     </div>
   );
