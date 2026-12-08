@@ -44,3 +44,15 @@
 .option-wheel__item--selected {
   font-weight: 500;
 }
+
+
+.option-wheel__item {
+  appearance: none;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  line-height: 1;
+  text-align: inherit;
+}
