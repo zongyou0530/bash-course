@@ -81,8 +81,8 @@ export default function App() {
     clearTimeout(timers.exit);
     clearTimeout(timers.remove);
     clearTimeout(timers.fallback);
-    timers.exit = setTimeout(() => setIntroLeaving(true), 2250);
-    timers.remove = setTimeout(() => setIntroVisible(false), 3000);
+    timers.exit = setTimeout(() => setIntroLeaving(true), 3400);
+    timers.remove = setTimeout(() => setIntroVisible(false), 4150);
   }, []);
 
   const loadRepository = useCallback(async () => {
@@ -257,6 +257,19 @@ export default function App() {
     setWheelOpen(true);
   };
 
+  const handleDateClickCapture = event => {
+    const row = event.target instanceof Element
+      ? event.target.closest('.animated-list__item[data-index]')
+      : null;
+    if (!row || !dateLayoutRef.current?.contains(row)) return;
+    const index = Number(row.dataset.index);
+    const item = dateListItems[index];
+    if (!item) return;
+    event.preventDefault();
+    event.stopPropagation();
+    handleDateSelect(item, index);
+  };
+
   const restoreDateList = () => {
     requestId.current++;
     setWheelOpen(false);
@@ -404,7 +417,7 @@ export default function App() {
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
               dateFolders.length ? (
                 <div ref={dateLayoutRef} className={`date-layout ${wheelOpen ? 'is-wheel-open' : ''}`}>
-                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`}>
+                  <div className={`date-list-wrap ${wheelOpen ? 'is-collapsed' : ''}`} onClickCapture={handleDateClickCapture}>
                     <AnimatedList
                       items={dateListItems}
                       onItemSelect={handleDateSelect}
@@ -562,7 +575,7 @@ export default function App() {
               splashStrength={0.8}
               glow={0.24}
               intro
-              introDuration={2.2}
+              introDuration={2.8}
               onError={finishIntro}
             />
           </div>
