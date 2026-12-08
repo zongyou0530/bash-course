@@ -22,6 +22,7 @@ const OptionWheel = ({
   items = DEFAULT_ITEMS,
   defaultSelected = 3,
   onChange,
+  onSelect,
   textColor = '#a6a6a6',
   activeColor = '#ffffff',
   side = 'left',
@@ -48,6 +49,7 @@ const OptionWheel = ({
   const lastRef = useRef(0);
   const cfgRef = useRef({});
   const onChangeRef = useRef(onChange);
+  const onSelectRef = useRef(onSelect);
   const selectedRef = useRef(defaultSelected);
   const wheelTimerRef = useRef(null);
   const dragRef = useRef(null);
@@ -61,6 +63,7 @@ const OptionWheel = ({
   const remPx = typeof window !== 'undefined' ? parseFloat(getComputedStyle(document.documentElement).fontSize) || 16 : 16;
 
   onChangeRef.current = onChange;
+  onSelectRef.current = onSelect;
   cfgRef.current = {
     count: items.length,
     items,
@@ -156,6 +159,15 @@ const OptionWheel = ({
     audio.play()?.catch(() => {});
   }, []);
 
+  const notifySelect = useCallback(value => {
+    const cfg = cfgRef.current;
+    if (!cfg.count) return;
+    let index = Math.round(value);
+    if (cfg.loop) index = ((index % cfg.count) + cfg.count) % cfg.count;
+    else index = Math.min(Math.max(index, 0), cfg.count - 1);
+    onSelectRef.current?.(index, cfg.items[index]);
+  }, []);
+
   const applyTarget = useCallback(
     (value, snap) => {
       const cfg = cfgRef.current;
@@ -188,14 +200,17 @@ const OptionWheel = ({
       const step = Math.max(-1, Math.min(1, delta / cfg.rowH));
       applyTarget(targetRef.current + step, false);
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
-      wheelTimerRef.current = setTimeout(() => applyTarget(targetRef.current, true), 140);
+      wheelTimerRef.current = setTimeout(() => {
+        applyTarget(targetRef.current, true);
+        notifySelect(targetRef.current);
+      }, 140);
     };
     el.addEventListener('wheel', onWheel, { passive: false });
     return () => {
       el.removeEventListener('wheel', onWheel);
       if (wheelTimerRef.current) clearTimeout(wheelTimerRef.current);
     };
-  }, [applyTarget]);
+  }, [applyTarget, notifySelect]);
 
   const handlePointerDown = useCallback(e => {
     if (!cfgRef.current.draggable) return;
@@ -224,8 +239,11 @@ const OptionWheel = ({
     if (!dragRef.current) return;
     dragRef.current = null;
     setIsDragging(false);
-    if (dragMovedRef.current) applyTarget(targetRef.current, true);
-  }, [applyTarget]);
+    if (dragMovedRef.current) {
+      applyTarget(targetRef.current, true);
+      notifySelect(targetRef.current);
+    }
+  }, [applyTarget, notifySelect]);
 
   const handleItemClick = useCallback(
     index => {
@@ -238,8 +256,9 @@ const OptionWheel = ({
         else if (d < -cfg.count / 2) d += cfg.count;
       }
       applyTarget(cur + d, true);
+      notifySelect(cur + d);
     },
-    [applyTarget]
+    [applyTarget, notifySelect]
   );
 
   const handleKeyDown = useCallback(
@@ -249,9 +268,11 @@ const OptionWheel = ({
       else if (e.key === 'ArrowDown' || e.key === 'ArrowRight') delta = 1;
       if (delta == null) return;
       e.preventDefault();
-      applyTarget(Math.round(targetRef.current) + delta, true);
+      const next = Math.round(targetRef.current) + delta;
+      applyTarget(next, true);
+      notifySelect(next);
     },
-    [applyTarget]
+    [applyTarget, notifySelect]
   );
 
   useEffect(() => {
