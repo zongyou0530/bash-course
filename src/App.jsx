@@ -62,10 +62,10 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
-  const [introVisible, setIntroVisible] = useState(false);
-  const [introLeaving, setIntroLeaving] = useState(false);
+  const [introStage, setIntroStage] = useState('full');
+  const [introTarget, setIntroTarget] = useState(null);
+  const heroRef = useRef(null);
   const dateLayoutRef = useRef(null);
-  const introTimers = useRef({ exit: null, remove: null, fallback: null });
   const cache = useRef(new Map());
   const requestId = useRef(0);
   const toastTimer = useRef(null);
@@ -74,15 +74,6 @@ export default function App() {
     setToast(message);
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(''), 2300);
-  }, []);
-
-  const finishIntro = useCallback(() => {
-    const timers = introTimers.current;
-    clearTimeout(timers.exit);
-    clearTimeout(timers.remove);
-    clearTimeout(timers.fallback);
-    timers.exit = setTimeout(() => setIntroLeaving(true), 3400);
-    timers.remove = setTimeout(() => setIntroVisible(false), 4150);
   }, []);
 
   const loadRepository = useCallback(async () => {
@@ -124,44 +115,20 @@ export default function App() {
   useEffect(() => { loadRepository(); }, [loadRepository]);
 
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    setIntroLeaving(false);
-    setIntroVisible(true);
-    return () => {
-      clearTimeout(introTimers.current.exit);
-      clearTimeout(introTimers.current.remove);
-      clearTimeout(introTimers.current.fallback);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (!introVisible) return;
-    const root = document.querySelector('.intro-waves .shape-waves');
-    let observer;
-
-    const onReady = () => {
-      if (root?.dataset.ready !== 'true') return;
-      observer?.disconnect();
-      finishIntro();
-    };
-
-    onReady();
-    if (root?.dataset.ready !== 'true' && root) {
-      observer = new MutationObserver(onReady);
-      observer.observe(root, { attributes: true, attributeFilter: ['data-ready'] });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroStage('settled');
+      return undefined;
     }
-
-    // A slow or unsupported GPU must not leave the opening screen covering the site forever.
-    introTimers.current.fallback = setTimeout(() => {
-      observer?.disconnect();
-      setIntroLeaving(true);
-      introTimers.current.remove = setTimeout(() => setIntroVisible(false), 750);
-    }, 6500);
-    return () => {
-      observer?.disconnect();
-      clearTimeout(introTimers.current.fallback);
-    };
-  }, [introVisible, finishIntro]);
+    // Keep one ShapeWaves instance alive: full-screen first, then morph it into the hero.
+    const moveTimer = setTimeout(() => {
+      const rect = heroRef.current?.getBoundingClientRect();
+      if (!rect) { setIntroStage('settled'); return; }
+      setIntroTarget({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
+      setIntroStage('morph');
+    }, 2000);
+    const settleTimer = setTimeout(() => setIntroStage('settled'), 3150);
+    return () => { clearTimeout(moveTimer); clearTimeout(settleTimer); };
+  }, []);
 
   const getFolderItems = useCallback(path => {
     const prefix = path ? `${path}/` : '';
@@ -379,7 +346,26 @@ export default function App() {
     <div className="site-shell">
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
       <div className="app-shell">
-        <header className="hero">
+        <header className="hero" ref={heroRef}>
+          <div
+            className={`hero-waves hero-waves--${introStage}`}
+            style={introStage === 'morph' && introTarget ? {
+              top: `${introTarget.top}px`,
+              left: `${introTarget.left}px`,
+              width: `${introTarget.width}px`,
+              height: `${introTarget.height}px`
+            } : undefined}
+            aria-hidden="true"
+          >
+            <ShapeWaves
+              shapes="mixed" cellSize={10} dotSize={0.72}
+              color="#b8b8b8" hoverColor="#ffffff" backgroundColor="#050505"
+              speed={0.72} scale={1.18} contrast={1.22} brightness={0.62}
+              flow={0.1} fade={0.18} interactive={false}
+              splashRadius={76} splashStrength={0.8} glow={0.24}
+              intro introDuration={2}
+            />
+          </div>
           <div className="hero-top">
             <div className="hero-mark">BASH COURSE</div>
             <div className="hero-tools">
@@ -408,20 +394,7 @@ export default function App() {
                     <AnimatedList
                       items={dateListItems}
                       onItemSelect={handleDateSelect}
-                      renderItem={(item, index, isSelected) => (
-                        <button
-                          type="button"
-                          className="date-item-button"
-                          aria-label={`選擇課程日期 ${item.title}`}
-                          aria-pressed={isSelected}
-                          onClick={event => {
-                            event.stopPropagation();
-                            handleDateSelect(item, index);
-                          }}
-                        >
-                          {item.title}
-                        </button>
-                      )}
+                      renderItem={item => <span className="date-item-label">{item.title}</span>}
                       initialSelectedIndex={-1}
                       selectOnHover={false}
                       enableArrowNavigation
@@ -555,37 +528,6 @@ export default function App() {
 
 
 
-      {introVisible && (
-        <div className={`intro-overlay ${introLeaving ? 'is-leaving' : 'is-entering'}`} aria-hidden="true">
-          <div className="intro-waves">
-            <ShapeWaves
-              shapes="mixed"
-              cellSize={10}
-              dotSize={0.72}
-              color="#b8b8b8"
-              hoverColor="#ffffff"
-              backgroundColor="#050505"
-              speed={0.72}
-              scale={1.18}
-              contrast={1.22}
-              brightness={0.62}
-              flow={0.1}
-              fade={0.18}
-              interactive
-              splashRadius={76}
-              splashStrength={0.8}
-              glow={0.24}
-              intro
-              introDuration={2.8}
-              onError={finishIntro}
-            />
-          </div>
-          <div className="intro-copy">
-            <span>計算機實務與應用</span>
-            <strong>BASH COURSE</strong>
-          </div>
-        </div>
-      )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
   );
