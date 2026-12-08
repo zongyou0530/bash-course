@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
@@ -61,10 +61,6 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
-  const [introStage, setIntroStage] = useState('settled');
-  const [introTarget, setIntroTarget] = useState(null);
-  const heroRef = useRef(null);
-  const heroTitleRef = useRef(null);
   const dateLayoutRef = useRef(null);
   const cache = useRef(new Map());
   const requestId = useRef(0);
@@ -114,28 +110,14 @@ export default function App() {
 
   useEffect(() => { loadRepository(); }, [loadRepository]);
 
-  useLayoutEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const hero = heroRef.current?.getBoundingClientRect();
-    const title = heroTitleRef.current?.getBoundingClientRect();
-    if (!hero || !title) return;
-    setIntroTarget({
-      hero: { top: hero.top, left: hero.left, width: hero.width, height: hero.height },
-      title: { top: title.top, left: title.left, width: title.width, height: title.height }
-    });
-    setIntroStage('full');
-  }, []);
-
   useEffect(() => {
-    if (introStage === 'full') {
-      const timer = setTimeout(() => setIntroStage('morph'), 2000);
-      return () => clearTimeout(timer);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setIntroStage('settled');
+      return;
     }
-    if (introStage === 'morph') {
-      const timer = setTimeout(() => setIntroStage('settled'), 1150);
-      return () => clearTimeout(timer);
-    }
-  }, [introStage]);
+    const timer = setTimeout(() => setIntroStage('settled'), 2400);
+    return () => clearTimeout(timer);
+  }, []);
 
   const getFolderItems = useCallback(path => {
     const prefix = path ? `${path}/` : '';
@@ -352,64 +334,38 @@ export default function App() {
   return (
     <div className="site-shell">
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
-      <div className="app-shell">
-        <header className="hero" ref={heroRef}>
-          <div
-            className={`hero-waves hero-waves--${introStage}`}
-            style={introStage === 'morph' && introTarget ? {
-              '--morph-top': `${introTarget.hero.top}px`,
-              '--morph-left': `${introTarget.hero.left}px`,
-              '--morph-width': `${introTarget.hero.width}px`,
-              '--morph-height': `${introTarget.hero.height}px`
-            } : undefined}
-            aria-hidden="true"
-          >
+      <div className={`app-shell ${introStage === 'playing' ? 'app-shell--intro' : 'app-shell--ready'}`}>
+        <header className="hero">
+          <div className={`hero-waves hero-waves--${introStage === 'playing' ? 'playing' : 'settled'}`} aria-hidden="true">
             <ShapeWaves
               shapes="mixed" cellSize={10} dotSize={0.72}
               color="#b8b8b8" hoverColor="#ffffff" backgroundColor="#050505"
               speed={0.72} scale={1.18} contrast={1.22} brightness={0.62}
               flow={0.1} fade={0.18} interactive={false}
               splashRadius={76} splashStrength={0.8} glow={0.24}
-              intro introDuration={2}
+              intro introDuration={2.4}
             />
           </div>
-          <div className={`hero-top ${introStage === 'settled' ? 'is-visible' : 'is-hidden'}`}>
+          <div className="hero-top entrance-item entrance-tools">
             <div className="hero-tools">
               <div className={`connection ${statusState}`}><i />{status}</div>
               <button className="icon-button" onClick={loadRepository} title="重新載入" aria-label="重新載入"><RefreshCw size={16}/></button>
             </div>
           </div>
-                    <div
-            className="hero-title-slot"
-            style={introStage !== 'settled' && introTarget ? { height: `${introTarget.title.height}px` } : undefined}
-          >
-            <div
-              ref={heroTitleRef}
-              className={`hero-title hero-title--${introStage}`}
-              style={introStage === 'full' ? {
-                position: 'fixed', top: '50vh', left: '50vw',
-                width: 'min(92vw, 1100px)', transform: 'translate(-50%, -50%)', zIndex: 1002
-              } : introStage === 'morph' && introTarget ? {
-                position: 'fixed',
-                top: `${introTarget.title.top}px`,
-                left: `${introTarget.title.left}px`,
-                width: `${introTarget.title.width}px`,
-                height: `${introTarget.title.height}px`,
-                transform: 'none', zIndex: 1002
-              } : undefined}
-            >
+          <div className="hero-title-slot entrance-item entrance-title">
+            <div className="hero-title">
               <span className="hero-cn">計算機實務與應用</span>
               <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
             </div>
           </div>
-          <div className={`search-row ${introStage === 'settled' ? 'is-visible' : 'is-hidden'}`}>
+          <div className="search-row entrance-item entrance-search">
             <Search size={17} />
             <input id="course-search" value={query} onChange={e=>setQuery(e.target.value)} placeholder="搜尋檔案或程式碼" autoComplete="off" />
             {query ? <button className="clear-search" onClick={()=>setQuery('')} aria-label="清除搜尋"><X size={16}/></button> : <kbd>/</kbd>}
           </div>
         </header>
 
-        <main className="workspace">
+        <main className="workspace entrance-item entrance-workspace">
           <aside className="date-panel">
             <div className="panel-heading"><span>課程日期</span></div>
             {loading ? <div className="loading"><LoaderCircle className="spin" size={18}/></div> :
