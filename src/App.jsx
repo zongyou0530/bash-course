@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
@@ -62,9 +62,10 @@ export default function App() {
   const [toast, setToast] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
   const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
-  const [introStage, setIntroStage] = useState('full');
+  const [introStage, setIntroStage] = useState('settled');
   const [introTarget, setIntroTarget] = useState(null);
   const heroRef = useRef(null);
+  const heroTitleRef = useRef(null);
   const dateLayoutRef = useRef(null);
   const cache = useRef(new Map());
   const requestId = useRef(0);
@@ -114,21 +115,28 @@ export default function App() {
 
   useEffect(() => { loadRepository(); }, [loadRepository]);
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIntroStage('settled');
-      return undefined;
-    }
-    // Keep one ShapeWaves instance alive: full-screen first, then morph it into the hero.
-    const moveTimer = setTimeout(() => {
-      const rect = heroRef.current?.getBoundingClientRect();
-      if (!rect) { setIntroStage('settled'); return; }
-      setIntroTarget({ top: rect.top, left: rect.left, width: rect.width, height: rect.height });
-      setIntroStage('morph');
-    }, 2000);
-    const settleTimer = setTimeout(() => setIntroStage('settled'), 3150);
-    return () => { clearTimeout(moveTimer); clearTimeout(settleTimer); };
+  useLayoutEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const hero = heroRef.current?.getBoundingClientRect();
+    const title = heroTitleRef.current?.getBoundingClientRect();
+    if (!hero || !title) return;
+    setIntroTarget({
+      hero: { top: hero.top, left: hero.left, width: hero.width, height: hero.height },
+      title: { top: title.top, left: title.left, width: title.width, height: title.height }
+    });
+    setIntroStage('full');
   }, []);
+
+  useEffect(() => {
+    if (introStage === 'full') {
+      const timer = setTimeout(() => setIntroStage('morph'), 2000);
+      return () => clearTimeout(timer);
+    }
+    if (introStage === 'morph') {
+      const timer = setTimeout(() => setIntroStage('settled'), 1150);
+      return () => clearTimeout(timer);
+    }
+  }, [introStage]);
 
   const getFolderItems = useCallback(path => {
     const prefix = path ? `${path}/` : '';
@@ -350,10 +358,10 @@ export default function App() {
           <div
             className={`hero-waves hero-waves--${introStage}`}
             style={introStage === 'morph' && introTarget ? {
-              top: `${introTarget.top}px`,
-              left: `${introTarget.left}px`,
-              width: `${introTarget.width}px`,
-              height: `${introTarget.height}px`
+              top: `${introTarget.hero.top}px`,
+              left: `${introTarget.hero.left}px`,
+              width: `${introTarget.hero.width}px`,
+              height: `${introTarget.hero.height}px`
             } : undefined}
             aria-hidden="true"
           >
@@ -373,9 +381,23 @@ export default function App() {
               <button className="icon-button" onClick={loadRepository} title="重新載入" aria-label="重新載入"><RefreshCw size={16}/></button>
             </div>
           </div>
-          <div className="hero-title">
-            <span className="hero-cn">計算機實務與應用</span>
-            <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
+                    <div
+            className="hero-title-slot"
+            style={introStage !== 'settled' && introTarget ? { height: `${introTarget.title.height}px` } : undefined}
+          >
+            <div
+              ref={heroTitleRef}
+              className={`hero-title hero-title--${introStage}`}
+              style={introStage === 'morph' && introTarget ? {
+                top: `${introTarget.title.top}px`,
+                left: `${introTarget.title.left}px`,
+                width: `${introTarget.title.width}px`,
+                height: `${introTarget.title.height}px`
+              } : undefined}
+            >
+              <span className="hero-cn">計算機實務與應用</span>
+              <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
+            </div>
           </div>
           <div className="search-row">
             <Search size={17} />
