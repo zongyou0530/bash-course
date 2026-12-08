@@ -60,6 +60,7 @@ export default function App() {
   const [results, setResults] = useState(null);
   const [toast, setToast] = useState('');
   const [wheelOpen, setWheelOpen] = useState(false);
+  const [introStage, setIntroStage] = useState('playing');
   const [wheelAnchorStartY, setWheelAnchorStartY] = useState(110);
   const dateLayoutRef = useRef(null);
   const cache = useRef(new Map());
@@ -112,11 +113,12 @@ export default function App() {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setIntroStage('settled');
+      setIntroStage('entering');
       return;
     }
-    const timer = setTimeout(() => setIntroStage('settled'), 2400);
-    return () => clearTimeout(timer);
+    const enterTimer = setTimeout(() => setIntroStage('entering'), 3000);
+    const settledTimer = setTimeout(() => setIntroStage('settled'), 4700);
+    return () => { clearTimeout(enterTimer); clearTimeout(settledTimer); };
   }, []);
 
   const getFolderItems = useCallback(path => {
@@ -333,19 +335,19 @@ export default function App() {
 
   return (
     <div className="site-shell">
+      <div className="global-wave-background" aria-hidden="true">
+        <ShapeWaves
+          shapes="mixed" cellSize={9} dotSize={0.78}
+          color="#a6a6a6" hoverColor="#ffffff" backgroundColor="#050505"
+          speed={0.78} scale={1.12} contrast={1.42} brightness={0.76}
+          flow={0.08} fade={0.12} interactive={false}
+          splashRadius={76} splashStrength={0.8} glow={0.3}
+          intro introDuration={2.8}
+        />
+      </div>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
-      <div className={`app-shell ${introStage === 'playing' ? 'app-shell--intro' : 'app-shell--ready'}`}>
+      <div className={`app-shell app-shell--${introStage}`}>
         <header className="hero">
-          <div className={`hero-waves hero-waves--${introStage === 'playing' ? 'playing' : 'settled'}`} aria-hidden="true">
-            <ShapeWaves
-              shapes="mixed" cellSize={10} dotSize={0.72}
-              color="#b8b8b8" hoverColor="#ffffff" backgroundColor="#050505"
-              speed={0.72} scale={1.18} contrast={1.22} brightness={0.62}
-              flow={0.1} fade={0.18} interactive={false}
-              splashRadius={76} splashStrength={0.8} glow={0.24}
-              intro introDuration={2.4}
-            />
-          </div>
           <div className="hero-top entrance-item entrance-tools">
             <div className="hero-tools">
               <div className={`connection ${statusState}`}><i />{status}</div>
@@ -353,10 +355,12 @@ export default function App() {
             </div>
           </div>
           <div className="hero-title-slot entrance-item entrance-title">
-            <div className="hero-title">
-              <span className="hero-cn">計算機實務與應用</span>
-              <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.7} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
-            </div>
+            {introStage !== 'playing' && (
+              <div className="hero-title">
+                <span className="hero-cn">計算機實務與應用</span>
+                <h1><FoldText text="Bash Course" splitBy="char" hinge="top" foldStyle="paper" duration={0.72} stagger={0.045} fontSize="clamp(3.4rem, 9vw, 7rem)" fontWeight={800} color="#eeeeee" hoverRefold refoldRadius={190} refoldAngle={32}/></h1>
+              </div>
+            )}
           </div>
           <div className="search-row entrance-item entrance-search">
             <Search size={17} />
