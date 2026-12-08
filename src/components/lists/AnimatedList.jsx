@@ -505,8 +505,7 @@ const AnimatedList = ({
             const entry = item !== null && typeof item === 'object' ? item : { title: item };
             const isSelected = index === selected;
             return (
-              <button
-                type="button"
+              <div
                 key={entry.id ?? index}
                 ref={element => {
                   itemRefs.current[index] = element;
@@ -515,7 +514,6 @@ const AnimatedList = ({
                 className={`animated-list__item ${itemClassName}`.trim()}
                 role="option"
                 aria-selected={isSelected}
-                aria-label={entry.title ?? String(item)}
                 data-index={index}
                 data-selected={isSelected ? '' : undefined}
                 onPointerEnter={selectOnHover ? () => hover(index) : undefined}
@@ -538,7 +536,7 @@ const AnimatedList = ({
                   </>
                 )}
                 <span className="animated-list__rim" aria-hidden="true" />
-              </button>
+              </div>
             );
           })}
           <span ref={indicatorRef} className="animated-list__indicator" aria-hidden="true">
