@@ -295,12 +295,13 @@ export default function ShapeWaves({
   introKey = 0,
   paused = false,
   onError,
+  fallbackOnly = false,
   className = ''
 }) {
   const rootRef = useRef(null);
   const canvasRef = useRef(null);
   const [ready, setReady] = useState(false);
-  const [fallback, setFallback] = useState(false);
+  const [fallback, setFallback] = useState(fallbackOnly);
   const fallbackCanvasRef = useRef(null);
   const settingsRef = useRef(null);
   const applySettingsRef = useRef(() => {});
@@ -374,6 +375,11 @@ export default function ShapeWaves({
   }, [introKey]);
 
   useEffect(() => {
+    if (fallbackOnly) {
+      setReady(false);
+      setFallback(true);
+      return undefined;
+    }
     const root = rootRef.current;
     const canvas = canvasRef.current;
     if (!root || !canvas) return undefined;
