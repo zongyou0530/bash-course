@@ -342,7 +342,7 @@ export default function App() {
           speed={0.78} scale={1.12} contrast={1.42} brightness={0.76}
           flow={0.08} fade={0.12} interactive={false}
           splashRadius={76} splashStrength={0.8} glow={0.3}
-          intro introDuration={2.8}
+          intro introDuration={2.8} fallbackOnly
         />
       </div>
       <div className="ambient ambient-a" /><div className="ambient ambient-b" />
