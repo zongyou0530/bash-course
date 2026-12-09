@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { marked } from 'marked';
 import DOMPurify from 'dompurify';
 import hljs from 'highlight.js';
-import { Search, RefreshCw, House, Folder, FileCode2, FileText, ChevronRight, ArrowLeft, Copy, CalendarDays, X, AlertTriangle, LoaderCircle } from 'lucide-react';
+import { Search, RefreshCw, House, Folder, FileCode2, FileText, FileJson, FileSpreadsheet, FileArchive, FileImage, Terminal, ChevronRight, ArrowLeft, Copy, CalendarDays, X, AlertTriangle, LoaderCircle } from 'lucide-react';
 import FoldText from './components/text/FoldText.jsx';
 import ShapeWaves from './components/backgrounds/ShapeWaves.jsx';
 import AnimatedList from './components/lists/AnimatedList.jsx';
@@ -40,10 +40,51 @@ const languageFor = file => ({
   go:'go',rs:'rust',sql:'sql',txt:'plaintext',log:'plaintext',csv:'plaintext',
   makefile:'makefile',dockerfile:'dockerfile'
 }[extension(file.path)] || 'plaintext');
-const fileGlyph = file => file.type === 'tree' ? '▰' : ({
-  sh:'⌘',bash:'⌘',zsh:'⌘',md:'▤',markdown:'▤',py:'蛇',js:'⌁',ts:'⌁',
-  json:'{}',html:'◇',css:'◈',pdf:'▧',png:'▧',jpg:'▧',jpeg:'▧',zip:'▣'
-}[extension(file.path)] || '·');
+const fileTypeInfo = file => {
+  if (file.type === 'tree') return { Icon:Folder, label:'DIR', tone:'folder' };
+  const ext = extension(file.path);
+  const types = {
+    md:{Icon:FileText,label:'MD',tone:'markdown'},
+    markdown:{Icon:FileText,label:'MD',tone:'markdown'},
+    sh:{Icon:Terminal,label:'SH',tone:'shell'},
+    bash:{Icon:Terminal,label:'SH',tone:'shell'},
+    zsh:{Icon:Terminal,label:'SH',tone:'shell'},
+    txt:{Icon:FileText,label:'TXT',tone:'text'},
+    log:{Icon:FileText,label:'LOG',tone:'text'},
+    js:{Icon:FileCode2,label:'JS',tone:'script'},
+    mjs:{Icon:FileCode2,label:'JS',tone:'script'},
+    cjs:{Icon:FileCode2,label:'JS',tone:'script'},
+    jsx:{Icon:FileCode2,label:'JSX',tone:'script'},
+    ts:{Icon:FileCode2,label:'TS',tone:'script'},
+    tsx:{Icon:FileCode2,label:'TSX',tone:'script'},
+    json:{Icon:FileJson,label:'JSON',tone:'data'},
+    yml:{Icon:FileJson,label:'YML',tone:'data'},
+    yaml:{Icon:FileJson,label:'YAML',tone:'data'},
+    csv:{Icon:FileSpreadsheet,label:'CSV',tone:'table'},
+    xlsx:{Icon:FileSpreadsheet,label:'XLSX',tone:'table'},
+    html:{Icon:FileCode2,label:'HTML',tone:'markup'},
+    htm:{Icon:FileCode2,label:'HTML',tone:'markup'},
+    css:{Icon:FileCode2,label:'CSS',tone:'style'},
+    py:{Icon:FileCode2,label:'PY',tone:'script'},
+    pdf:{Icon:FileText,label:'PDF',tone:'pdf'},
+    zip:{Icon:FileArchive,label:'ZIP',tone:'archive'},
+    png:{Icon:FileImage,label:'IMG',tone:'image'},
+    jpg:{Icon:FileImage,label:'IMG',tone:'image'},
+    jpeg:{Icon:FileImage,label:'IMG',tone:'image'},
+    webp:{Icon:FileImage,label:'IMG',tone:'image'},
+    svg:{Icon:FileImage,label:'SVG',tone:'image'}
+  };
+  return types[ext] || { Icon:FileText, label:ext ? ext.toUpperCase().slice(0,5) : 'FILE', tone:'generic' };
+};
+const FileTypeIcon = ({file}) => {
+  const {Icon,label,tone} = fileTypeInfo(file);
+  return (
+    <span className={`file-glyph file-glyph--${tone}`} aria-label={`${label} 檔案`} title={`${label} 檔案`}>
+      <Icon size={17} strokeWidth={1.8} aria-hidden="true" />
+      <small>{label}</small>
+    </span>
+  );
+};
 const sizeLabel = size => size < 1024 ? `${size} B` : size < 1048576 ? `${(size/1024).toFixed(1)} KB` : `${(size/1048576).toFixed(1)} MB`;
 
 export default function App() {
@@ -352,7 +393,7 @@ export default function App() {
                     selectOnHover={false}
                     enableArrowNavigation
                     animation="slide"
-                    animateOnce
+                    animateOnce={false}
                     stagger={0.035}
                     showGradients
                     displayScrollbar={false}
@@ -417,7 +458,7 @@ export default function App() {
                         className="result-animated-list"
                         renderItem={item => (
                           <>
-                            <span className="file-glyph">{fileGlyph(item)}</span>
+                            <FileTypeIcon file={item} />
                             <span className="result-main">
                               <strong>{item.name}</strong>
                               <small>{item.path} · {item.meta}</small>
@@ -463,7 +504,7 @@ export default function App() {
                     className="file-animated-list"
                     renderItem={item => (
                       <>
-                        <span className="file-glyph">{fileGlyph(item)}</span>
+                        <FileTypeIcon file={item} />
                         <span className="file-info">
                           <span className="file-name">{item.name}</span>
                           <span className="file-meta">{item.type === 'tree' ? '資料夾' : `${extension(item.path).toUpperCase() || 'FILE'} · ${sizeLabel(item.size)}`}</span>
