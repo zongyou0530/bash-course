@@ -85,6 +85,7 @@ const DEFAULT_ITEMS = [
 const HIDDEN = {
   pop: { above: 'translate3d(0, -12px, 0) scale(0.8)', below: 'translate3d(0, 12px, 0) scale(0.8)' },
   slide: { above: 'translate3d(0, -28px, 0) scale(0.98)', below: 'translate3d(0, 28px, 0) scale(0.98)' },
+  'slide-strong': { above: 'translate3d(0, -54px, 0) scale(0.92)', below: 'translate3d(0, 54px, 0) scale(0.92)' },
   fade: { above: 'translate3d(0, -4px, 0)', below: 'translate3d(0, 4px, 0)' }
 };
 
