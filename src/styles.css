@@ -1374,3 +1374,27 @@ body { background: #050505 !important; color: #ededed; }
 .file-glyph--archive { color: #c5b18a; }
 .file-glyph--image { color: #91c6d9; }
 .file-glyph--generic { color: #a4a4a4; }
+
+
+/* Keep file badges and filenames clearly separated in both file and search lists. */
+.file-animated-list .animated-list__item,
+.result-animated-list .animated-list__item {
+  gap: 14px !important;
+}
+.file-animated-list .file-info,
+.result-animated-list .result-main {
+  margin-left: 2px;
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+}
+.file-animated-list .file-glyph,
+.result-animated-list .file-glyph {
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px !important;
+}
+.file-animated-list .file-arrow,
+.result-animated-list .animated-list__item > svg:last-of-type {
+  flex: none;
+  margin-left: 2px;
+}
