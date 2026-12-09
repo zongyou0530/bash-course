@@ -392,7 +392,7 @@ export default function App() {
                     onItemSelect={item => handleDateSelect(item)}
                     selectOnHover={false}
                     enableArrowNavigation
-                    animation="slide"
+                    animation="slide-strong"
                     animateOnce={false}
                     stagger={0.035}
                     showGradients
