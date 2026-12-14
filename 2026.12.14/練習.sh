@@ -62,3 +62,90 @@ h "$n" "$s" "$d" "$a"
 
 _____________________________________________
 
+h() {
+local n=$1 s=$2 d=$3 a=$4
+if [ "$n" -le 0 ]; then
+return
+elif [ "$n" -eq 1 ]; then
+echo "$s --> $d"
+else
+h $((n-1)) "$s" "$a" "$d"
+echo "$s --> $d"
+h $((n-1)) "$a" "$d" "$s"
+fi
+}
+
+read n s d a
+h "$n" "$s" "$d" "$a"
+
+
+_____________________________________________
+h() {
+local n="$1" s="$2" d="$3" a="$4"
+if [ "$n" -le 0 ]; then
+return
+elif [ "$n" -eq 1 ]; then
+echo "$s --> $d"
+else
+h $((n-1)) "$s" "$a" "$d"
+echo "$s --> $d"
+h $((n-1)) "$a" "$d" "$s"
+fi
+}
+
+read n s d a
+h "$n" "$s" "$d" "$a"
+
+
+____________________________________________
+
+h() {
+local n="$1" s="$2" d="$3" a="$4"
+if [ "$n" -le 0 ]; then
+return
+elif [ "$n" -eq 1 ]; then
+echo "$s -> $d"
+else
+h $((n-1)) "$s" "$a" "$d"
+echo "$s --> $d"
+h $((n-1)) "$a" "$d" "$s"
+fi
+}
+read n s d a
+h "$n" "$s" "$d" "$a"
+
+
+______________________________________________
+
+ h() {
+ local n="$1" s="$2" d="$3" a="$4"
+ if [ "$n" -le 0 ]; then
+ return
+ elif [ "$n" -eq 1 ]; then
+ echo "$s --> $d"
+ else
+ h $((n-1)) "$s" "$a" "$d"
+ echo "$s --> $d"
+ h $((n-1)) "$a" "$d" "$s"
+ fi
+ }
+ read n s d a
+h "$n" "$s" "$d" "$a"
+
+
+#____________________________________________________
+
+h() {
+local n="$1" s="$2" d="$3" a="$4"
+if [ "$n" -le 0 ]; then
+return
+elif [ "$n" -eq 1 ]; then
+echo "$s --> $d"
+else
+h $((n-1)) "$s" "$a" "$d"
+echo "$s　－－＞　$d"
+h $((n-1)) "$a" "$d" "$s"
+fi 
+}
+read n s d a
+h "$n" "$s" "$d" "$a"
